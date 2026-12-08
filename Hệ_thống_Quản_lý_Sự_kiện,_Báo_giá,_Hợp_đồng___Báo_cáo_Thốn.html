@@ -1,0 +1,2898 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="dashboard">
+<meta name="design-style" content="aurora">
+<title>Gamuda City — Quản lý Sự kiện, Báo giá &amp; Hợp đồng (LePARC &amp; YSP)</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+<style>
+:root {
+  color-scheme: dark;
+  --background: #0c1214;
+  --surface-container-low: #111a1e;
+  --surface-container: #152024;
+  --surface-container-high: #1c2a30;
+  --on-surface: #edf3f5;
+  --on-surface-variant: #94a8b0;
+  --outline: #38515c;
+  --outline-variant: #213138;
+  --primary: #63c7d6;
+  --on-primary: #081214;
+  --primary-container: #163840;
+  --on-primary-container: #c7f0f7;
+  --secondary: #5d7882;
+  --tertiary: #87d69b;
+  --error: #f27474;
+  --on-error: #1a0606;
+  --positive: #87d69b;
+  --warning: #e8b954;
+  --focus: #63c7d6;
+  --data-1: #63c7d6;
+  --data-2: #87d69b;
+  --data-3: #e8b954;
+  --data-4: #f08c70;
+  --data-5: #a78bfa;
+  --data-6: #60a5fa;
+  --data-context: #415861;
+  --font-headline: 'Instrument Sans', 'Plus Jakarta Sans', sans-serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --font-label: 'Geist Mono', monospace;
+  --display-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  --headline-size: clamp(1.2rem, 1.05rem + 0.4vw, 1.45rem);
+  --subhead-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  --body-size: 0.9375rem;
+  --label-size: 0.75rem;
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.25rem;
+  --rounded: 0.5rem;
+  --rounded-lg: 0.75rem;
+  --rounded-full: 9999px;
+  --hairline: 1px solid var(--outline-variant);
+  --hairline-strong: 1px solid var(--outline);
+  --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+  --heading-tracking: -0.025em;
+  --label-tracking: 0.05em;
+  --sage-tint: color-mix(in srgb, var(--tertiary) 14%, transparent);
+  --cyan-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+  --warn-tint: color-mix(in srgb, var(--warning) 16%, transparent);
+  --err-tint: color-mix(in srgb, var(--error) 16%, transparent);
+  --purple-tint: color-mix(in srgb, var(--data-5) 16%, transparent);
+  --blue-tint: color-mix(in srgb, var(--data-6) 16%, transparent);
+  --coral-tint: color-mix(in srgb, var(--data-4) 16%, transparent);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --background: #f3f7f8;
+  --surface-container-low: #ffffff;
+  --surface-container: #e8eff1;
+  --surface-container-high: #dce6e9;
+  --on-surface: #0f1c20;
+  --on-surface-variant: #485e66;
+  --outline: #7b949e;
+  --outline-variant: #cfdde2;
+  --primary: #0e6f80;
+  --on-primary: #ffffff;
+  --primary-container: #d3eef2;
+  --on-primary-container: #073842;
+  --secondary: #5d7882;
+  --tertiary: #1f7a4c;
+  --error: #c93b3b;
+  --on-error: #ffffff;
+  --positive: #1f7a4c;
+  --warning: #a86b08;
+  --focus: #0e6f80;
+  --data-1: #0e6f80;
+  --data-2: #1f7a4c;
+  --data-3: #c27803;
+  --data-4: #c85235;
+  --data-5: #6d48c7;
+  --data-6: #2563eb;
+  --data-context: #9bb1ba;
+  --panel-gradient: linear-gradient(180deg, #ffffff 0%, #f6fafb 100%);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+header { position: static !important; }
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.app-shell { max-width: 1360px; margin: 0 auto; padding: var(--space-md) var(--space-lg); }
+.app-shell * { min-width: 0; }
+
+.top-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--panel-gradient);
+  border: var(--hairline);
+  border-radius: var(--rounded-lg);
+  margin-bottom: var(--space-md);
+}
+.brand-block { display: flex; flex-direction: column; gap: var(--space-xs); }
+.brand-title {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-size: var(--display-size);
+  font-weight: 600;
+  letter-spacing: var(--heading-tracking);
+  line-height: 1.1;
+}
+.brand-sub {
+  margin: 0;
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  font-family: var(--font-label);
+}
+.author-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 3px var(--space-sm);
+  border-radius: var(--rounded);
+  background: var(--cyan-tint);
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+  color: var(--primary);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  width: fit-content;
+}
+.header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.save-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 6px var(--space-sm);
+  border-radius: var(--rounded);
+  background: var(--sage-tint);
+  color: var(--tertiary);
+  border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+}
+.seg-group {
+  display: inline-flex;
+  border: var(--hairline-strong);
+  border-radius: var(--rounded);
+  background: var(--background);
+  overflow: hidden;
+}
+.seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--on-surface-variant);
+  padding: 6px 10px;
+  cursor: pointer;
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  min-height: 36px;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.seg-btn.active { background: var(--primary); color: var(--on-primary); font-weight: 600; }
+
+.nav-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 10px var(--space-md);
+  min-height: 44px;
+  border-radius: var(--rounded);
+  border: var(--hairline);
+  background: var(--surface-container-low);
+  color: var(--on-surface-variant);
+  font-family: var(--font-headline);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+}
+.tab-btn:hover { background: var(--surface-container-high); color: var(--on-surface); }
+.tab-btn.active {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.panel {
+  background: var(--panel-gradient);
+  border: var(--hairline);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-lg);
+  margin-bottom: var(--space-lg);
+}
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+.panel-title {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-size: var(--headline-size);
+  font-weight: 600;
+  letter-spacing: var(--heading-tracking);
+}
+.data-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+.kpi-card {
+  background: var(--panel-gradient);
+  border: var(--hairline);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md) var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.kpi-val {
+  font-family: var(--font-headline);
+  font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.85rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--heading-tracking);
+}
+.kpi-sub { font-family: var(--font-label); font-size: var(--label-size); color: var(--tertiary); }
+.kpi-sub.warn { color: var(--warning); }
+.kpi-sub.err { color: var(--error); }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+  margin-bottom: var(--space-lg);
+}
+.grid-calc {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: var(--space-md);
+  align-items: end;
+}
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+}
+.input, .select, .textarea {
+  width: 100%;
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: 10px 12px;
+  min-height: 44px;
+  color: var(--on-surface);
+  transition: box-shadow var(--dur-micro) var(--ease-out);
+}
+.select { padding-right: 28px; }
+.textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
+.input:focus, .select:focus, .textarea:focus { box-shadow: 0 0 0 2px var(--primary); outline: none; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  padding: 9px 14px;
+  min-height: 44px;
+  border-radius: var(--rounded);
+  border: var(--hairline-strong);
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  font-family: var(--font-headline);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+}
+.btn:hover { background: var(--surface-container); }
+.btn-sm { min-height: 34px; padding: 4px 10px; font-size: 0.8125rem; }
+.btn-primary { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+.btn-primary:hover { opacity: 0.9; background: var(--primary); }
+.btn-success { background: var(--tertiary); color: var(--on-primary); border-color: var(--tertiary); }
+.btn-danger { background: var(--err-tint); color: var(--error); border-color: color-mix(in srgb, var(--error) 45%, transparent); }
+.btn-warn { background: var(--warn-tint); color: var(--warning); border-color: color-mix(in srgb, var(--warning) 45%, transparent); }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--rounded-full);
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  font-weight: 500;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.b-running { background: var(--cyan-tint); color: var(--data-1); border-color: color-mix(in srgb, var(--data-1) 35%, transparent); }
+.b-teambuilding { background: var(--sage-tint); color: var(--data-2); border-color: color-mix(in srgb, var(--data-2) 35%, transparent); }
+.b-music { background: var(--purple-tint); color: var(--data-5); border-color: color-mix(in srgb, var(--data-5) 35%, transparent); }
+.b-corp { background: var(--warn-tint); color: var(--data-3); border-color: color-mix(in srgb, var(--data-3) 35%, transparent); }
+.b-wedding { background: var(--coral-tint); color: var(--data-4); border-color: color-mix(in srgb, var(--data-4) 35%, transparent); }
+.b-other { background: var(--blue-tint); color: var(--data-6); border-color: color-mix(in srgb, var(--data-6) 35%, transparent); }
+
+.s-upcoming { background: var(--cyan-tint); color: var(--primary); border-color: color-mix(in srgb, var(--primary) 40%, transparent); }
+.s-done { background: var(--sage-tint); color: var(--tertiary); border-color: color-mix(in srgb, var(--tertiary) 35%, transparent); }
+.s-cancelled { background: var(--err-tint); color: var(--error); border-color: color-mix(in srgb, var(--error) 45%, transparent); }
+.s-postponed { background: var(--warn-tint); color: var(--warning); border-color: color-mix(in srgb, var(--warning) 45%, transparent); }
+
+.data-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.data-table th {
+  text-align: left;
+  padding: 10px 8px;
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+  border-bottom: var(--hairline-strong);
+}
+.data-table td {
+  padding: 10px 8px;
+  border-bottom: var(--hairline);
+  vertical-align: top;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+.data-table tr.row-cancelled { background: color-mix(in srgb, var(--error) 8%, transparent); }
+.cell-stack { display: flex; flex-direction: column; gap: 4px; }
+.cell-main { font-weight: 600; color: var(--on-surface); }
+.cell-sub { font-size: 0.8125rem; color: var(--on-surface-variant); }
+.mono-num { font-family: var(--font-label); font-variant-numeric: tabular-nums; }
+
+.chart-box { position: relative; min-height: 280px; height: 280px; width: 100%; }
+.chart-box-lg { position: relative; min-height: 320px; height: 320px; width: 100%; }
+
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-md); flex-wrap: wrap; gap: var(--space-sm); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cal-dow {
+  text-align: center;
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  padding: 4px 0;
+}
+.cal-day {
+  min-height: 82px;
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cal-day.muted { opacity: 0.4; }
+.cal-day.today { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+.cal-num { font-family: var(--font-label); font-size: var(--label-size); font-weight: 600; }
+.cal-pill {
+  font-size: 0.68rem;
+  padding: 2px 5px;
+  border-radius: 4px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cal-pill.is-setup { background: var(--warn-tint); color: var(--warning); border-left: 2px solid var(--warning); }
+.cal-pill.is-event { background: var(--cyan-tint); color: var(--primary); border-left: 2px solid var(--primary); }
+.cal-pill.is-cancel { background: var(--err-tint); color: var(--error); text-decoration: line-through; }
+
+.zalo-box {
+  margin-top: var(--space-md);
+  background: var(--surface-container-low);
+  border: var(--hairline-strong);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md);
+}
+.quote-sheet {
+  background: var(--surface-container-low);
+  border: var(--hairline-strong);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-lg);
+}
+.quote-line {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: 8px 0;
+  border-bottom: var(--hairline);
+}
+.quote-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: var(--space-md);
+  font-family: var(--font-headline);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 10, 12, 0.72);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  z-index: 1000;
+}
+.modal-backdrop.open { display: flex; }
+.modal-card {
+  width: min(740px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--surface-container-low);
+  border: var(--hairline-strong);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-lg);
+}
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: var(--primary);
+  color: var(--on-primary);
+  padding: 10px 16px;
+  border-radius: var(--rounded);
+  font-family: var(--font-headline);
+  font-weight: 600;
+  z-index: 1100;
+  display: none;
+}
+.toast.show { display: block; }
+
+.app-footer {
+  margin-top: var(--space-xl);
+  padding: var(--space-md) 0;
+  border-top: var(--hairline);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+}
+
+.suggest-wrap { position: relative; }
+.suggest-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--surface-container-high);
+  border: var(--hairline-strong);
+  border-radius: var(--rounded);
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 40;
+  display: none;
+}
+.suggest-list.open { display: block; }
+.suggest-item {
+  padding: 8px 12px;
+  cursor: pointer;
+  border-bottom: var(--hairline);
+  font-size: 0.85rem;
+}
+.suggest-item:hover { background: var(--cyan-tint); }
+
+.pagination-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+}
+.action-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.check-row { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.print-only { display: none; }
+
+@media (max-width: 900px) {
+  .grid-2, .grid-calc { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .app-shell { padding: var(--space-sm); }
+  .data-table thead { display: none; }
+  .data-table tr { display: block; padding: var(--space-sm) 0; border-bottom: var(--hairline-strong); }
+  .data-table td { display: block; border-bottom: none; padding: 4px 0; }
+  .cal-day { min-height: 58px; padding: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body { background: #ffffff !important; color: #0f1c20 !important; }
+  .no-print, .print\:hidden, .top-header, .nav-tabs, .toast, .modal-backdrop { display: none !important; }
+  .print-only { display: block !important; }
+  .panel, .quote-sheet, .kpi-card {
+    background: #ffffff !important;
+    color: #0f1c20 !important;
+    border: 1px solid #cbd5e1 !important;
+    break-inside: avoid;
+  }
+  .tab-panel.active { display: block !important; }
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="top-header no-print">
+    <div class="brand-block">
+      <h1 class="brand-title" data-i18n="appTitle">Gamuda City — Quản lý Sự kiện, Báo giá &amp; Hợp đồng</h1>
+      <p class="brand-sub" data-i18n="appSubtitle">Hệ thống điều hành LePARC &amp; Công viên Yên Sở (YSP) • Dữ liệu 2024–2026</p>
+      <span class="author-badge">
+        <i data-lucide="award" style="width:14px;height:14px;"></i>
+        <span data-i18n="copyright">Website được phát triển bởi Lê Hoàng Minh (G10658) - Leasing (RCSD)</span>
+      </span>
+    </div>
+    <div class="header-controls">
+      <span class="save-pill" id="saveStatusPill">
+        <i data-lucide="check-circle-2" style="width:14px;height:14px;"></i>
+        <span id="saveStatusText" data-i18n="autoSaved">Đã tự động lưu</span>
+      </span>
+      <div class="seg-group" role="group" aria-label="Theme">
+        <button type="button" class="seg-btn active" id="themeDarkBtn" onclick="setThemeMode('dark')" data-i18n="themeDark">Tối</button>
+        <button type="button" class="seg-btn" id="themeLightBtn" onclick="setThemeMode('light')" data-i18n="themeLight">Sáng</button>
+        <button type="button" class="seg-btn" id="themeSysBtn" onclick="setThemeMode('system')" data-i18n="themeSystem">Hệ thống</button>
+      </div>
+      <div class="seg-group" role="group" aria-label="Language">
+        <button type="button" class="seg-btn active" id="langViBtn" onclick="setLanguage('vi')">VI</button>
+        <button type="button" class="seg-btn" id="langEnBtn" onclick="setLanguage('en')">EN</button>
+      </div>
+      <button type="button" class="btn btn-sm btn-warn" id="resetDataBtn" onclick="handleResetData(this)" data-i18n="resetBtn">Khôi phục dữ liệu gốc</button>
+      <button type="button" class="btn btn-sm btn-primary" onclick="exportStandaloneHtml()" data-i18n="exportHtmlBtn">Xuất file HTML mới nhất</button>
+    </div>
+  </header>
+
+  <nav class="nav-tabs no-print" role="tablist">
+    <button type="button" class="tab-btn active" data-tab="tab1" onclick="switchTab('tab1')">
+      <i data-lucide="calendar-days" style="width:17px;height:17px;"></i>
+      <span data-i18n="tab1">1. Dashboard &amp; Lịch sự kiện</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab2" onclick="switchTab('tab2')">
+      <i data-lucide="calculator" style="width:17px;height:17px;"></i>
+      <span data-i18n="tab2">2. Tính giá thuê &amp; Báo giá</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab3" onclick="switchTab('tab3')">
+      <i data-lucide="file-signature" style="width:17px;height:17px;"></i>
+      <span data-i18n="tab3">3. Khách đã ký Hợp đồng</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab4" onclick="switchTab('tab4')">
+      <i data-lucide="bar-chart-3" style="width:17px;height:17px;"></i>
+      <span data-i18n="tab4">4. Báo cáo &amp; Thống kê</span>
+    </button>
+  </nav>
+
+  <!-- TAB 1: DASHBOARD & EVENT CALENDAR -->
+  <section id="tab1" class="tab-panel active">
+    <div class="kpi-grid" id="tab1Kpis"></div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title" data-i18n="filterTitle">Bộ lọc đa điều kiện &amp; Thêm sự kiện</h2>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openEventModal(null)">
+          <i data-lucide="plus" style="width:15px;height:15px;"></i>
+          <span data-i18n="addEventBtn">Thêm sự kiện mới</span>
+        </button>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="fSearch" data-i18n="searchLabel">Tìm kiếm</label>
+          <input id="fSearch" class="input" type="text" oninput="applyFilters()" placeholder="Tên sự kiện, đơn vị...">
+        </div>
+        <div class="field">
+          <label for="fYear" data-i18n="yearLabel">Năm</label>
+          <select id="fYear" class="select" onchange="applyFilters()">
+            <option value="ALL">2024 – 2026</option>
+            <option value="2026">2026</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fVenue" data-i18n="venueLabel">Địa điểm</label>
+          <select id="fVenue" class="select" onchange="applyFilters()">
+            <option value="ALL">Tất cả địa điểm</option>
+            <option value="ICONIC ISLAND - YSP">Đảo Ngọc (Iconic Island - YSP)</option>
+            <option value="LAKESIDE - YSP">Vệ Hồ (Lakeside - YSP)</option>
+            <option value="PAVILLION - LEPARC">Đảo Đôi (Pavillion - LePARC)</option>
+            <option value="WATER FRONT - LEPARC">Sân Khấu Chính (Water Front - LePARC)</option>
+            <option value="PLAY GROUND - YSP">Sân Chơi (Playground - YSP)</option>
+            <option value="SEMICIRCULAR STAGE - YSP">Sân Khấu Bán Nguyệt (YSP)</option>
+            <option value="AMPHITHEATER - YSP">Sân Khấu Âm Nhạc (YSP)</option>
+            <option value="BAMBOO GARDEN - YSP">Rừng Trúc (Bamboo Garden - YSP)</option>
+            <option value="CC3 - LEPARC">Bãi đất CC3 (LePARC)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fCat" data-i18n="catLabel">Phân loại</label>
+          <select id="fCat" class="select" onchange="applyFilters()">
+            <option value="ALL">Tất cả loại hình</option>
+            <option value="Running">Running</option>
+            <option value="Teambuilding">Teambuilding</option>
+            <option value="Music">Sự kiện âm nhạc &amp; Lễ hội</option>
+            <option value="Corporate">Sự kiện công ty &amp; Thương hiệu</option>
+            <option value="Wedding">Tiệc cưới</option>
+            <option value="Other">Khác</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fStatus" data-i18n="statusLabel">Trạng thái</label>
+          <select id="fStatus" class="select" onchange="applyFilters()">
+            <option value="ALL">Tất cả trạng thái</option>
+            <option value="upcoming">Chưa diễn ra sự kiện</option>
+            <option value="done">Sự kiện đã kết thúc</option>
+            <option value="cancelled">Sự kiện được hủy bỏ</option>
+            <option value="postponed">Sự kiện được hoãn lại</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head">
+          <h3 class="panel-title" data-i18n="catChartTitle">Cơ cấu loại hình sự kiện</h3>
+          <span class="data-label" data-i18n="excludeCancelNote">Không tính sự kiện Hủy</span>
+        </div>
+        <div class="chart-box"><canvas id="catPieChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h3 class="panel-title" data-i18n="venueMonthChartTitle">Tần suất địa điểm &amp; theo tháng</h3>
+          <span class="data-label">2024–2026</span>
+        </div>
+        <div class="chart-box"><canvas id="venueBarChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="cal-head">
+        <h3 class="panel-title" data-i18n="calTitle">Lịch tương tác (Hiển thị cả ngày Setup &amp; Sự kiện)</h3>
+        <div class="action-row">
+          <button type="button" class="btn btn-sm" onclick="shiftCalMonth(-1)">◀</button>
+          <span id="calMonthLabel" class="mono-num" style="padding:6px 10px;font-weight:600;">12/2026</span>
+          <button type="button" class="btn btn-sm" onclick="shiftCalMonth(1)">▶</button>
+        </div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h3 class="panel-title" data-i18n="tableTitle">Danh sách Sự kiện Toàn diện (2024–2026)</h3>
+          <span class="data-label" id="tableCountLabel">0 sự kiện</span>
+        </div>
+        <div class="action-row">
+          <label for="pageSizeSelect" class="data-label" style="align-self:center;" data-i18n="perPage">Dòng/trang:</label>
+          <select id="pageSizeSelect" class="select" style="width:90px;min-height:36px;padding:4px 8px;" onchange="changePageSize(this.value)">
+            <option value="10">10</option>
+            <option value="20" selected>20</option>
+            <option value="50">50</option>
+          </select>
+        </div>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width:16%;" data-i18n="colTimeStatus">Thời gian &amp; Trạng thái</th>
+            <th style="width:22%;" data-i18n="colEventCat">Sự kiện &amp; Phân loại</th>
+            <th style="width:16%;" data-i18n="colVenuePax">Địa điểm &amp; Quy mô</th>
+            <th style="width:18%;" data-i18n="colAgency">Đơn vị tổ chức</th>
+            <th style="width:14%;" data-i18n="colFinance">Tài chính &amp; HĐ</th>
+            <th style="width:14%;" data-i18n="colActions">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="eventsTbody"></tbody>
+      </table>
+      <div class="pagination-bar">
+        <span class="data-label" id="pageInfoText">Trang 1 / 1</span>
+        <div class="action-row">
+          <button type="button" class="btn btn-sm" onclick="goPage(-1)" data-i18n="prevPage">Trước</button>
+          <button type="button" class="btn btn-sm" onclick="goPage(1)" data-i18n="nextPage">Sau</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PRICING CALCULATOR & QUOTATION -->
+  <section id="tab2" class="tab-panel">
+    <div class="grid-calc">
+      <div class="panel no-print">
+        <div class="panel-head">
+          <h2 class="panel-title" data-i18n="calcInputTitle">Thông số Tính giá thuê địa điểm</h2>
+          <span class="data-label">Rev. 12/08/2026</span>
+        </div>
+        <div class="form-grid">
+          <div class="field" style="grid-column: span 2;">
+            <label for="qVenue" data-i18n="qVenueLabel">Khu vực thuê</label>
+            <select id="qVenue" class="select" onchange="recalcQuote()">
+              <option value="ICONIC ISLAND - YSP">Đảo Ngọc (Iconic Island - YSP • 1 ngày SK + 2 ngày Setup)</option>
+              <option value="LAKESIDE - YSP">Vệ Hồ (Lakeside - YSP • Min 4,000,000đ)</option>
+              <option value="PAVILLION - LEPARC">Đảo Đôi (Pavillion - LePARC • Min 7,000,000đ)</option>
+              <option value="WATER FRONT - LEPARC">Sân Khấu Chính (Water Front - LePARC • Min 7,000,000đ)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="qPax" data-i18n="qPaxLabel">Số lượng người tham gia (Pax)</label>
+            <input id="qPax" class="input" type="number" min="1" value="150" oninput="recalcQuote()">
+          </div>
+          <div class="field">
+            <label for="qExtraSetup" data-i18n="qExtraSetupLabel">Số ngày setup thêm (+10%/ngày)</label>
+            <input id="qExtraSetup" class="input" type="number" min="0" value="0" oninput="recalcQuote()">
+          </div>
+          <div class="field">
+            <label for="qDiscount" data-i18n="qDiscountLabel">Mức chiết khấu</label>
+            <select id="qDiscount" class="select" onchange="recalcQuote()">
+              <option value="0">0% (Không chiết khấu)</option>
+              <option value="10">10%</option>
+              <option value="20">20%</option>
+              <option value="25">25%</option>
+            </select>
+          </div>
+          <div class="field">
+            <label data-i18n="qRunCheck">Phụ thu đặc thù</label>
+            <label class="check-row">
+              <input id="qIsRunning" type="checkbox" onchange="recalcQuote()">
+              <span data-i18n="qIsRunningText">Giải chạy (+20% Giá địa điểm)</span>
+            </label>
+          </div>
+          <div class="field">
+            <label for="qClientName" data-i18n="qClientLabel">Khách hàng / Đơn vị dự kiến</label>
+            <input id="qClientName" class="input" type="text" value="CÔNG TY TNHH DU LỊCH VÀ SỰ KIỆN THÁNH GIÓNG" oninput="recalcQuote()">
+          </div>
+          <div class="field">
+            <label for="qEventDate" data-i18n="qDateLabel">Ngày sự kiện dự kiến</label>
+            <input id="qEventDate" class="input" type="date" value="2026-12-28" oninput="recalcQuote()">
+          </div>
+          <div class="field" style="grid-column: span 2;">
+            <label for="qEventTitle" data-i18n="qEventNameLabel">Tên / Nội dung sự kiện</label>
+            <input id="qEventTitle" class="input" type="text" value="Giải chạy nội bộ &amp; Hoạt động gắn kết" oninput="recalcQuote()">
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="quote-sheet" id="quotePrintable">
+          <div class="print-only" style="border-bottom:2px solid #0e6f80;padding-bottom:8px;margin-bottom:12px;">
+            <strong style="font-size:18px;">GAMUDA LAND VIETNAM LLC — PHIẾU BÁO GIÁ THUÊ ĐỊA ĐIỂM</strong><br>
+            <span style="font-size:12px;color:#475569;">Km 1.5 Pháp Vân, Công viên Yên Sở, Q. Hoàng Mai, Hà Nội</span>
+          </div>
+          <div class="panel-head" style="margin-bottom:12px;">
+            <div>
+              <h3 class="panel-title" data-i18n="quotePreviewTitle">Phiếu Báo Giá Dự Kiến</h3>
+              <span class="data-label" id="qMetaLine">Đảo Ngọc • 150 Pax</span>
+            </div>
+            <span class="badge s-upcoming" id="qUnitRateBadge">50,000đ/pax</span>
+          </div>
+          <div class="quote-line">
+            <span data-i18n="qClientRow">Đơn vị đề nghị</span>
+            <strong id="qOutClient">—</strong>
+          </div>
+          <div class="quote-line">
+            <span data-i18n="qEventRow">Nội dung &amp; Ngày</span>
+            <span id="qOutEvent" class="mono-num">—</span>
+          </div>
+          <div class="quote-line">
+            <span data-i18n="qBaseFeeRow">Giá địa điểm (sau áp Giá Min)</span>
+            <span id="qOutBase" class="mono-num">0₫</span>
+          </div>
+          <div class="quote-line">
+            <span data-i18n="qRunFeeRow">Phụ thu Giải chạy (+20%)</span>
+            <span id="qOutRun" class="mono-num">0₫</span>
+          </div>
+          <div class="quote-line">
+            <span data-i18n="qSetupFeeRow">Phí ngày setup thêm (+10%/ngày)</span>
+            <span id="qOutSetup" class="mono-num">0₫</span>
+          </div>
+          <div class="quote-line">
+            <span data-i18n="qDiscountRow">Chiết khấu áp dụng</span>
+            <span id="qOutDiscount" class="mono-num">0₫</span>
+          </div>
+          <div class="quote-line">
+            <strong data-i18n="qFinalFeeRow">Giá thuê dự kiến (sau CK, gồm VAT &amp; điện)</strong>
+            <strong id="qOutFinal" class="mono-num" style="color:var(--primary);">0₫</strong>
+          </div>
+          <div class="quote-line">
+            <span data-i18n="qDepositRow">Tiền đặt cọc dự kiến (100% giá thuê)</span>
+            <span id="qOutDeposit" class="mono-num">0₫</span>
+          </div>
+          <div class="quote-total">
+            <span data-i18n="qGrandTotalRow">Tổng thanh toán trước sự kiện</span>
+            <span id="qOutGrand" class="mono-num">0₫</span>
+          </div>
+
+          <div class="action-row no-print" style="margin-top:16px;">
+            <button type="button" class="btn btn-primary" onclick="printQuotePdf()">
+              <i data-lucide="printer" style="width:16px;height:16px;"></i>
+              <span data-i18n="printQuoteBtn">Xuất Phiếu Báo Giá (In / Lưu PDF)</span>
+            </button>
+            <button type="button" class="btn btn-success" onclick="lockQuoteToDashboard()">
+              <i data-lucide="calendar-plus" style="width:16px;height:16px;"></i>
+              <span data-i18n="lockToDashBtn">Chốt lịch &amp; Lưu vào Dashboard</span>
+            </button>
+          </div>
+          <div class="print-only" style="margin-top:24px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:11px;color:#475569;">
+            <span data-i18n="copyright">Website được phát triển bởi Lê Hoàng Minh (G10658) - Leasing (RCSD)</span>
+          </div>
+        </div>
+
+        <div class="zalo-box print:hidden no-print">
+          <div class="panel-head" style="margin-bottom:8px;">
+            <strong style="font-family:var(--font-headline);" data-i18n="zaloTitle">Tin nhắn báo giá nhanh qua Zalo</strong>
+            <button type="button" class="btn btn-sm btn-primary" onclick="copyZaloQuote()">
+              <i data-lucide="copy" style="width:14px;height:14px;"></i>
+              <span data-i18n="copyZaloBtn">Copy tin nhắn Zalo</span>
+            </button>
+          </div>
+          <textarea id="zaloQuoteText" class="textarea" aria-label="Tin nhắn Zalo"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SIGNED CONTRACTS -->
+  <section id="tab3" class="tab-panel">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title" data-i18n="contractFormTitle">Hồ sơ Hợp đồng Thuê Địa Điểm</h2>
+          <span class="data-label" data-i18n="contractSub">Tự động gợi ý khách cũ, ngân hàng chuẩn pháp lý &amp; sinh tin nhắn bộ phận</span>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="resetContractForm()" data-i18n="clearFormBtn">Làm mới Form</button>
+      </div>
+
+      <input type="hidden" id="cEditId" value="">
+      <div class="form-grid">
+        <div class="field">
+          <label for="cContractNo" data-i18n="cNoLabel">Số Hợp đồng</label>
+          <input id="cContractNo" class="input" type="text" placeholder="GLVN/9.02/2026/VLC/101">
+        </div>
+        <div class="field">
+          <label for="cSignDate" data-i18n="cSignDateLabel">Ngày ký HĐ</label>
+          <input id="cSignDate" class="input" type="date" value="2026-12-08">
+        </div>
+        <div class="field suggest-wrap" style="grid-column: span 2;">
+          <label for="cAgency" data-i18n="cAgencyLabel">Tên Công ty / Đơn vị thuê (gõ để tự động gợi ý khách cũ)</label>
+          <input id="cAgency" class="input" type="text" autocomplete="off" oninput="onAgencyType(this.value)" onfocus="onAgencyType(this.value)" placeholder="VD: CÔNG TY TNHH DU LỊCH VÀ SỰ KIỆN THÁNH GIÓNG">
+          <div id="agencySuggestList" class="suggest-list"></div>
+        </div>
+        <div class="field">
+          <label for="cRep" data-i18n="cRepLabel">Người đại diện</label>
+          <input id="cRep" class="input" type="text" placeholder="Ông TRỊNH NHẬT ĐÔNG">
+        </div>
+        <div class="field">
+          <label for="cRole" data-i18n="cRoleLabel">Chức vụ</label>
+          <input id="cRole" class="input" type="text" placeholder="Giám Đốc">
+        </div>
+        <div class="field">
+          <label for="cPhone" data-i18n="cPhoneLabel">Số điện thoại</label>
+          <input id="cPhone" class="input" type="text" placeholder="0985 629 628">
+        </div>
+        <div class="field">
+          <label for="cTax" data-i18n="cTaxLabel">Mã số thuế / CCCD</label>
+          <input id="cTax" class="input" type="text" placeholder="0110655873">
+        </div>
+        <div class="field">
+          <label for="cBankAccount" data-i18n="cAccLabel">Số tài khoản hoàn cọc</label>
+          <input id="cBankAccount" class="input" type="text" placeholder="09856296288">
+        </div>
+        <div class="field suggest-wrap">
+          <label for="cBankName" data-i18n="cBankLabel">Ngân hàng (gõ tắt: MBBank, VCB, TCB...)</label>
+          <input id="cBankName" class="input" type="text" autocomplete="off" oninput="onBankType(this.value)" placeholder="MBBank -> tự điền tên pháp lý">
+          <div id="bankSuggestList" class="suggest-list"></div>
+        </div>
+        <div class="field">
+          <label for="cBankBranch" data-i18n="cBranchLabel">Chi nhánh ngân hàng</label>
+          <input id="cBankBranch" class="input" type="text" placeholder="CN Đông Anh">
+        </div>
+        <div class="field">
+          <label for="cVenueSelect" data-i18n="cVenueLabel">Vị trí thuê</label>
+          <select id="cVenueSelect" class="select" onchange="toggleCustomVenue(this.value)">
+            <option value="LAKESIDE - YSP">Vệ Hồ (LAKESIDE - YSP)</option>
+            <option value="ICONIC ISLAND - YSP">Đảo Ngọc (ICONIC ISLAND - YSP)</option>
+            <option value="PAVILLION - LEPARC">Đảo Đôi (PAVILLION - LePARC)</option>
+            <option value="WATER FRONT - LEPARC">Sân Khấu Chính (WATER FRONT - LePARC)</option>
+            <option value="OTHER">Khác (Nhập tên riêng)</option>
+          </select>
+        </div>
+        <div class="field" id="cCustomVenueWrap" style="display:none;">
+          <label for="cCustomVenue" data-i18n="cCustomVenueLabel">Nhập vị trí thuê khác</label>
+          <input id="cCustomVenue" class="input" type="text" placeholder="VD: CC3 - LePARC">
+        </div>
+        <div class="field">
+          <label for="cEventDate" data-i18n="cEventDateLabel">Ngày sự kiện</label>
+          <input id="cEventDate" class="input" type="date" value="2026-12-20">
+        </div>
+        <div class="field">
+          <label for="cEventTime" data-i18n="cEventTimeLabel">Giờ sự kiện</label>
+          <input id="cEventTime" class="input" type="text" value="06h00 đến 12h00">
+        </div>
+        <div class="field">
+          <label for="cSetupTime" data-i18n="cSetupTimeLabel">Thời gian Setup</label>
+          <input id="cSetupTime" class="input" type="text" value="từ 08h00 ngày 19/12/2026">
+        </div>
+        <div class="field">
+          <label for="cHandoverTime" data-i18n="cHandoverLabel">Hoàn trả mặt bằng</label>
+          <input id="cHandoverTime" class="input" type="text" value="16h00 ngày 20/12/2026">
+        </div>
+        <div class="field">
+          <label for="cActivity" data-i18n="cActivityLabel">Nội dung sự kiện</label>
+          <input id="cActivity" class="input" type="text" value="Giải chạy nội bộ">
+        </div>
+        <div class="field">
+          <label for="cPax" data-i18n="cPaxLabel">Số lượng (Pax)</label>
+          <input id="cPax" class="input" type="number" min="1" value="80">
+        </div>
+        <div class="field">
+          <label for="cFee" data-i18n="cFeeLabel">Phí thuê (VND)</label>
+          <input id="cFee" class="input" type="number" min="0" value="4800000">
+        </div>
+        <div class="field">
+          <label for="cDeposit" data-i18n="cDepLabel">Tiền đặt cọc (VND)</label>
+          <input id="cDeposit" class="input" type="number" min="0" value="4800000">
+        </div>
+        <div class="field" style="grid-column: span 2;">
+          <label for="cSecurity" data-i18n="cSecLabel">Công tác an ninh, bảo vệ, vệ sinh</label>
+          <select id="cSecurity" class="select" onchange="toggleCustomSecurity(this.value)">
+            <option value="Do khách phụ trách">Do khách phụ trách</option>
+            <option value="Do Gamuda phối hợp hỗ trợ vệ sinh trước và sau sự kiện">Do Gamuda phối hợp hỗ trợ vệ sinh trước và sau sự kiện</option>
+            <option value="CUSTOM">Tùy chỉnh nội dung riêng…</option>
+          </select>
+        </div>
+        <div class="field" id="cSecurityCustomWrap" style="display:none;grid-column: span 2;">
+          <label for="cSecurityCustom" data-i18n="cSecCustomLabel">Nội dung an ninh/vệ sinh tùy chỉnh</label>
+          <input id="cSecurityCustom" class="input" type="text">
+        </div>
+      </div>
+
+      <div class="action-row" style="margin-top:16px;">
+        <button type="button" class="btn btn-primary" onclick="saveContract()">
+          <i data-lucide="save" style="width:16px;height:16px;"></i>
+          <span data-i18n="saveContractBtn">Lưu Hợp đồng &amp; Tạo tin nhắn</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3 class="panel-title" data-i18n="contractListTitle">Danh sách Khách hàng đã ký Hợp đồng</h3>
+        <input id="cSearch" class="input" style="max-width:300px;min-height:38px;" type="text" oninput="renderContracts()" placeholder="Tìm số HĐ, công ty, MST...">
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width:18%;" data-i18n="colContract">Số HĐ &amp; Ngày ký</th>
+            <th style="width:24%;" data-i18n="colClientLegal">Đơn vị &amp; Đại diện</th>
+            <th style="width:20%;" data-i18n="colBankTax">MST &amp; Tài khoản hoàn cọc</th>
+            <th style="width:20%;" data-i18n="colEventSummary">Sự kiện &amp; Tài chính</th>
+            <th style="width:18%;" data-i18n="colActions">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="contractsTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 4: DETAILED ANALYTICS & REPORTS -->
+  <section id="tab4" class="tab-panel">
+    <div class="panel no-print">
+      <div class="panel-head">
+        <h2 class="panel-title" data-i18n="repFilterTitle">Bộ lọc Báo cáo &amp; Thống kê Chi tiết</h2>
+        <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">
+          <i data-lucide="printer" style="width:15px;height:15px;"></i>
+          <span data-i18n="printReportBtn">In / Xuất Báo Cáo PDF</span>
+        </button>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="rYear" data-i18n="yearLabel">Năm</label>
+          <select id="rYear" class="select" onchange="renderReports()">
+            <option value="ALL">2024 – 2026</option>
+            <option value="2026">2026</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rMonth" data-i18n="monthLabel">Tháng</label>
+          <select id="rMonth" class="select" onchange="renderReports()">
+            <option value="ALL">Tất cả 12 tháng</option>
+            <option value="1">Tháng 1</option><option value="2">Tháng 2</option><option value="3">Tháng 3</option>
+            <option value="4">Tháng 4</option><option value="5">Tháng 5</option><option value="6">Tháng 6</option>
+            <option value="7">Tháng 7</option><option value="8">Tháng 8</option><option value="9">Tháng 9</option>
+            <option value="10">Tháng 10</option><option value="11">Tháng 11</option><option value="12">Tháng 12</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rWeek" data-i18n="weekLabel">Tuần trong tháng</label>
+          <select id="rWeek" class="select" onchange="renderReports()">
+            <option value="ALL">Cả tháng</option>
+            <option value="1">Tuần 1 (Ngày 1–7)</option>
+            <option value="2">Tuần 2 (Ngày 8–14)</option>
+            <option value="3">Tuần 3 (Ngày 15–21)</option>
+            <option value="4">Tuần 4 (Ngày 22–31)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rVenue" data-i18n="venueLabel">Địa điểm</label>
+          <select id="rVenue" class="select" onchange="renderReports()">
+            <option value="ALL">Tất cả địa điểm</option>
+            <option value="ICONIC ISLAND - YSP">Đảo Ngọc (Iconic Island - YSP)</option>
+            <option value="LAKESIDE - YSP">Vệ Hồ (Lakeside - YSP)</option>
+            <option value="PAVILLION - LEPARC">Đảo Đôi (Pavillion - LePARC)</option>
+            <option value="WATER FRONT - LEPARC">Sân Khấu Chính (Water Front - LePARC)</option>
+            <option value="PLAY GROUND - YSP">Sân Chơi (Playground - YSP)</option>
+            <option value="CC3 - LEPARC">Bãi đất CC3 (LePARC)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="print-only" style="border-bottom:2px solid #0e6f80;padding-bottom:8px;margin-bottom:14px;">
+      <strong style="font-size:18px;">GAMUDA CITY (LePARC &amp; YSP) — BÁO CÁO THỐNG KÊ HOẠT ĐỘNG SỰ KIỆN</strong>
+    </div>
+
+    <div class="kpi-grid" id="tab4Kpis"></div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3 class="panel-title" data-i18n="repTrendTitle">Biểu đồ Kết hợp Doanh thu &amp; Số lượng Sự kiện (hiển thị số trực tiếp)</h3>
+      </div>
+      <div class="chart-box-lg"><canvas id="repComboChart"></canvas></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head">
+          <h3 class="panel-title" data-i18n="repDonutTitle">Cơ cấu Loại hình (Số lượng &amp; %)</h3>
+        </div>
+        <div class="chart-box"><canvas id="repDonutChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h3 class="panel-title" data-i18n="repVenueTitle">Hiệu suất Địa điểm (Số sự kiện &amp; Tổng Pax)</h3>
+        </div>
+        <div class="chart-box"><canvas id="repVenueChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3 class="panel-title" data-i18n="repTableTitle">Bảng Tổng hợp Số liệu Chi tiết theo Địa điểm</h3>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width:28%;" data-i18n="venueLabel">Địa điểm</th>
+            <th style="width:16%;" data-i18n="colActiveEv">Sự kiện thực tế</th>
+            <th style="width:14%;" data-i18n="colCancelEv">Sự kiện hủy</th>
+            <th style="width:18%;" data-i18n="colTotalPax">Tổng khách (Pax)</th>
+            <th style="width:24%;" data-i18n="colRev">Tổng doanh thu (VND)</th>
+          </tr>
+        </thead>
+        <tbody id="repSummaryTbody"></tbody>
+      </table>
+    </div>
+    <div class="print-only" style="margin-top:20px;padding-top:8px;border-top:1px solid #cbd5e1;font-size:11px;color:#475569;">
+      <span data-i18n="copyright">Website được phát triển bởi Lê Hoàng Minh (G10658) - Leasing (RCSD)</span>
+    </div>
+  </section>
+
+  <footer class="app-footer no-print">
+    <span data-i18n="copyright">Website được phát triển bởi Lê Hoàng Minh (G10658) - Leasing (RCSD)</span>
+    <span data-i18n="sourceNote">Nguồn dữ liệu: Bảng tính giá LePARC–YSP (12/08/2026), Lịch Calendar (08/12/2026) &amp; Hợp đồng mẫu GLVN/9.02/2026/VLC/101</span>
+  </footer>
+</div>
+
+<!-- DETAIL / EDIT / MESSAGE MODAL -->
+<div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal-card">
+    <div class="panel-head">
+      <h3 class="panel-title" id="modalTitle">Chi tiết</h3>
+      <button type="button" class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<api-shim></api-shim>
+<script>
+const TODAY_ISO = `2026-12-08`;
+
+const BANK_DICT = [
+  { abbr: `MBBank`, aliases: [`mb`, `mbbank`, `quan doi`], full: `Ngân hàng Thương mại Cổ phần Quân đội (MBBank)` },
+  { abbr: `VCB`, aliases: [`vcb`, `vietcombank`], full: `Ngân hàng Thương mại Cổ phần Ngoại thương Việt Nam (Vietcombank)` },
+  { abbr: `Techcombank`, aliases: [`tcb`, `techcombank`, `ky thuong`], full: `Ngân hàng Thương mại Cổ phần Kỹ thương Việt Nam (Techcombank)` },
+  { abbr: `BIDV`, aliases: [`bidv`, `dau tu`], full: `Ngân hàng Thương mại Cổ phần Đầu tư và Phát triển Việt Nam (BIDV)` },
+  { abbr: `VietinBank`, aliases: [`ctg`, `vietinbank`, `cong thuong`], full: `Ngân hàng Thương mại Cổ phần Công thương Việt Nam (VietinBank)` },
+  { abbr: `ACB`, aliases: [`acb`, `a chau`], full: `Ngân hàng Thương mại Cổ phần Á Châu (ACB)` },
+  { abbr: `VPBank`, aliases: [`vpb`, `vpbank`, `thinh vuong`], full: `Ngân hàng Thương mại Cổ phần Việt Nam Thịnh Vượng (VPBank)` },
+  { abbr: `Public Bank`, aliases: [`pbvn`, `public`], full: `Ngân hàng TNHH MTV Public Việt Nam` },
+  { abbr: `TPBank`, aliases: [`tpb`, `tpbank`, `tien phong`], full: `Ngân hàng Thương mại Cổ phần Tiên Phong (TPBank)` },
+  { abbr: `VIB`, aliases: [`vib`, `quoc te`], full: `Ngân hàng Thương mại Cổ phần Quốc tế Việt Nam (VIB)` }
+];
+
+const VENUE_NAMES = {
+  'ICONIC ISLAND - YSP': { vi: `Đảo Ngọc – YSP`, en: `Iconic Island – YSP` },
+  'LAKESIDE - YSP': { vi: `Vệ Hồ – YSP`, en: `Lakeside – YSP` },
+  'PAVILLION - LEPARC': { vi: `Đảo Đôi – LePARC`, en: `Pavillion – LePARC` },
+  'WATER FRONT - LEPARC': { vi: `Sân Khấu Chính – LePARC`, en: `Water Front – LePARC` },
+  'PLAY GROUND - YSP': { vi: `Sân Chơi – YSP`, en: `Playground – YSP` },
+  'SEMICIRCULAR STAGE - YSP': { vi: `Sân Khấu Bán Nguyệt – YSP`, en: `Semicircular Stage – YSP` },
+  'AMPHITHEATER - YSP': { vi: `Sân Khấu Âm Nhạc – YSP`, en: `Amphitheater – YSP` },
+  'BAMBOO GARDEN - YSP': { vi: `Rừng Trúc – YSP`, en: `Bamboo Garden – YSP` },
+  'CC3 - LEPARC': { vi: `Bãi đất CC3 – LePARC`, en: `CC3 – LePARC` },
+  'WATER FRONT & CC3 - LEPARC': { vi: `Sân Khấu Chính & CC3 – LePARC`, en: `Water Front & CC3 – LePARC` }
+};
+
+/* Compact source tuples: [dateISO, movedFrom, title, activity, venue, pax, agency, eventTime, setupStartDate, setupTimeText, handoverTimeText, fee, deposit, statusFlag, note, security, refundSubmitted] */
+const RAW_EVENTS = [
+  [`2026-12-20`, ``, `EVENT RUNNING_LAKESIDE_YSP`, `Giải chạy nội bộ`, `LAKESIDE - YSP`, 80, `CÔNG TY TNHH DU LỊCH VÀ SỰ KIỆN THÁNH GIÓNG`, `06h00 đến 12h00 ngày 20/12/2026`, `2026-12-19`, `từ 08h00 ngày 19/12/2026`, `16h00 ngày 20/12/2026`, 4800000, 4800000, ``, `HĐ GLVN/9.02/2026/VLC/101`, `Do khách phụ trách`, ``],
+  [`2026-12-11`, ``, `EVENT CHRISTMAS EVENT 2026_ICONIC ISLAND_YSP`, `Đấng Cứu Thế Giáng Sinh (Sự kiện Giáng Sinh 2026)`, `ICONIC ISLAND - YSP`, 10000, `HỘI THÁNH TIN LÀNH LIÊN HIỆP TRUYỀN GIÁO VIỆT NAM`, `12h00 đến 23h00 ngày 11 - 12/12/2026`, `2026-12-08`, `từ 22h00 ngày 08/12/2026`, `08h00 ngày 15/12/2026`, 20000000, 150000000, ``, `Sự kiện Giáng Sinh 2026`, `Do khách phụ trách`, ``],
+  [`2026-11-22`, ``, `EVENT RUNNING_LAKESIDE_YSP`, `Giải chạy nội bộ`, `LAKESIDE - YSP`, 200, `CÔNG TY CỔ PHẦN TRUYỀN THÔNG VÀ SỰ KIỆN AN THÁI`, `06h00 đến 12h00 ngày 22/11/2026`, `2026-11-21`, `từ 17h00 ngày 21/11/2026`, `17h00 ngày 22/11/2026`, 9600000, 9600000, ``, ``, `Do khách phụ trách`, ``],
+  [`2026-11-21`, ``, `EVENT RUNNING_LAKESIDE_YSP`, `Giải chạy nội bộ`, `LAKESIDE - YSP`, 80, `CÔNG TY CỔ PHẦN DỊCH VỤ CÔNG NGHỆ TIN HỌC HPT`, `06h00 đến 12h00 ngày 21/11/2026`, `2026-11-20`, `từ 08h00 ngày 20/11/2026`, `16h00 ngày 21/11/2026`, 7000000, 7000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2026-11-14`, ``, `EVENT TEAMBUILDING_PAVILLION_LEPARC`, `Hoạt động nhóm`, `PAVILLION - LEPARC`, 60, `CÔNG TY TNHH DU LỊCH VÀ SỰ KIỆN THÁNH GIÓNG`, `16h00 đến 21h00 ngày 14/11/2026`, `2026-11-13`, `từ 08h00 ngày 13/11/2026`, `23h00 ngày 14/11/2026`, 7000000, 7000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2026-11-13`, ``, `EVENT TEAMBUILDING_LAKESIDE_YSP`, `Hoạt động nhóm`, `LAKESIDE - YSP`, 300, `CÔNG TY TNHH DU LỊCH VÀ SỰ KIỆN THÁNH GIÓNG`, `06h00 đến 12h00 ngày 13/11/2026`, `2026-11-12`, `từ 08h00 ngày 12/11/2026`, `16h00 ngày 13/11/2026`, 12000000, 12000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2026-10-31`, ``, `EVENT RUNNING_LAKESIDE_YSP`, `Giải chạy nội bộ`, `LAKESIDE - YSP`, 150, `CÔNG TY CỔ PHẦN VCCORP`, `06h00 đến 12h00 ngày 31/10/2026`, `2026-10-30`, `từ 08h00 ngày 30/10/2026`, `16h00 ngày 31/10/2026`, 8400000, 8400000, ``, ``, `Do khách phụ trách`, ``],
+  [`2026-10-17`, `08/11/2025`, `EVENT RUNNING_LAKESIDE_YSP`, `Giải chạy nội bộ`, `LAKESIDE - YSP`, 150, `CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG VÀ CƠ ĐIỆN IEC`, `06h00 đến 15h00 ngày 17/10/2026`, `2026-10-16`, `từ 09h00 ngày 16/10/2026`, `17h00 ngày 17/10/2026`, 7200000, 7200000, ``, `Chuyển từ 08/11/2025`, `Do khách phụ trách`, ``],
+  [`2026-10-04`, ``, `EVENT CHARITY RUNNING_ICONIC ISLAND_YSP`, `Giải chạy thiện nguyện Nâng Bước Chân Em`, `ICONIC ISLAND - YSP`, 700, `CÔNG TY CỔ PHẦN CÔNG NGHỆ HDP VIỆT NAM`, `04h00 đến 12h00 ngày 04/10/2026`, `2026-10-03`, `từ 07h00 ngày 03/10/2026`, `17h00 ngày 04/10/2026`, 0, 10000000, ``, `Nâng Bước Chân Em`, `Do khách phụ trách`, ``],
+  [`2026-09-27`, ``, `EVENT YOGA_ICONIC ISLAND_YSP`, `Hoạt động nhóm & giải chạy`, `ICONIC ISLAND - YSP`, 300, `CÔNG TY TNHH DU LỊCH ẤN TƯỢNG XUYÊN VIỆT`, `06h00 đến 15h00 ngày 27/09/2026`, `2026-09-26`, `từ 08h00 ngày 26/09/2026`, `17h00 ngày 27/09/2026`, 24000000, 24000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2026-08-20`, ``, `EVENT SUMMER FEST_ICONIC ISLAND_YSP`, `Summer Fest (Chuỗi sự kiện âm nhạc)`, `ICONIC ISLAND - YSP`, 5000, `CÔNG TY CỔ PHẦN TRUYỀN THÔNG VÀ CÔNG NGHỆ KHẢI MINH`, `16h00 đến 23h00 ngày 20 - 23/08/2026`, `2026-08-12`, `từ 08h00 ngày 12/08/2026`, `24h00 ngày 23/08/2026`, 150000000, 150000000, ``, `20-23/08/2026 (5.000 pax/ngày)`, `Do khách phụ trách`, ``],
+  [`2026-08-01`, ``, `EVENT RUNNING_LAKESIDE_YSP`, `Giải chạy nội bộ`, `LAKESIDE - YSP`, 150, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 15h00 ngày 01/08/2026`, `2026-07-31`, `từ 08h00 ngày 31/07/2026`, `18h00 ngày 01/08/2026`, 7200000, 7200000, ``, ``, `Do khách phụ trách`, ``],
+  [`2026-07-12`, ``, `EVENT NTPMM_ICONIC ISLAND_YSP`, `Những Thành Phố Mơ Màng – Summer Hanoi 2026`, `ICONIC ISLAND - YSP`, 15000, `CÔNG TY TNHH SẢN XUẤT-THƯƠNG MẠI-DỊCH VỤ ULAB`, `16h00 đến 22h00 ngày 12/07/2026`, `2026-06-30`, `từ 09h00 ngày 30/06/2026`, `17h00 ngày 15/07/2026`, 120000000, 120000000, ``, `Đã gửi HĐ, khách chưa gửi lại HĐ`, `Do Gamuda phối hợp hỗ trợ vệ sinh trước và sau sự kiện`, ``],
+  [`2026-06-20`, ``, `EVENT RUNNING_LAKESIDE_YSP`, `Giải chạy nội bộ`, `LAKESIDE - YSP`, 80, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 12h00 ngày 20/06/2026`, `2026-06-20`, `từ 04h00 ngày 20/06/2026`, `16h00 ngày 20/06/2026`, 3840000, 3840000, ``, ``, `Do khách phụ trách`, ``],
+  [`2026-06-14`, ``, `EVENT YOGA_ICONIC ISLAND_YSP`, `Ngày Quốc tế Yoga 2026`, `ICONIC ISLAND - YSP`, 1500, `LIÊN ĐOÀN YOGA THÀNH PHỐ HÀ NỘI`, `06h00 đến 12h00 ngày 14/06/2026`, `2026-06-13`, `từ 08h00 ngày 13/06/2026`, `17h00 ngày 14/06/2026`, 0, 40000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2026-06-06`, ``, `EVENT RUNNING_LAKESIDE_YSP`, `Giải chạy nội bộ`, `LAKESIDE - YSP`, 100, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 15h00 ngày 06/06/2026`, `2026-06-05`, `từ 08h00 ngày 05/06/2026`, `18h00 ngày 06/06/2026`, 4800000, 4800000, ``, ``, `Do khách phụ trách`, ``],
+  [`2026-05-23`, ``, `EVENT RUNNING_LAKESIDE_YSP`, `Giải chạy nội bộ`, `LAKESIDE - YSP`, 80, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 15h00 ngày 23/05/2026`, `2026-05-22`, `từ 08h00 ngày 22/05/2026`, `18h00 ngày 23/05/2026`, 3840000, 3840000, ``, ``, `Do khách phụ trách`, ``],
+  [`2026-05-16`, ``, `EVENT RUNNING_WATER FRONT_LEPARC`, `Giải chạy nội bộ`, `WATER FRONT - LEPARC`, 50, `CÔNG ĐOÀN CÔNG TY TNHH HANSAE HÀ NỘI`, `06h00 đến 15h00 ngày 16/05/2026`, `2026-05-15`, `từ 09h00 ngày 15/05/2026`, `18h00 ngày 16/05/2026`, 8400000, 8400000, ``, ``, `Do khách phụ trách`, ``],
+  [`2026-05-10`, ``, `EVENT SACRED MUSIC_ICONIC ISLAND_YSP`, `Đêm Thánh Nhạc Mùa Yêu Thương 2026`, `ICONIC ISLAND - YSP`, 3000, `GIÁO HỘI TIN LÀNH VIỆT NAM (MIỀN BẮC)`, `14h00 đến 22h00 ngày 10/05/2026`, `2026-05-07`, `từ 09h00 ngày 07/05/2026`, `17h00 ngày 11/05/2026`, 66000000, 66000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2026-04-19`, ``, `EVENT RUNNING_WATER FRONT_LEPARC`, `Giải chạy nội bộ`, `WATER FRONT - LEPARC`, 200, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `05h00 đến 15h00 ngày 19/04/2026`, `2026-04-18`, `từ 08h00 ngày 18/04/2026`, `18h00 ngày 19/04/2026`, 8400000, 8400000, ``, ``, `Do khách phụ trách`, ``],
+  [`2026-04-18`, ``, `WEDDING_PAVILLION_LePARC`, `Đám cưới`, `PAVILLION - LEPARC`, 200, `NGUYỄN QUÝ ĐÔN`, `09h00 đến 15h00 ngày 18/04/2026`, `2026-04-17`, `từ 09h00 ngày 17/04/2026`, `17h00 ngày 18/04/2026`, 7000000, 7000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2026-04-18`, ``, `EVENT PRODUCT_ICONIC ISLAND_YSP`, `Giới thiệu sản phẩm (Dược phẩm Anh Minh)`, `ICONIC ISLAND - YSP`, 500, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `08h00 đến 18h00 ngày 18-19/04/2026`, `2026-04-16`, `từ 08h00 ngày 16/04/2026`, `23h00 ngày 20/04/2026`, 50000000, 50000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2026-04-12`, ``, `EVENT WEDDING_PAVILLION_LePARC`, `Đám cưới`, `PAVILLION - LEPARC`, 50, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `14h00 đến 19h00 ngày 12/04/2026`, `2026-04-12`, `từ 08h00 ngày 12/04/2026`, `15h00 ngày 13/04/2026`, 7000000, 7000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2026-04-05`, ``, `EVENT RUNNING_ICONIC ISLAND_YSP`, `Giải chạy nội bộ`, `ICONIC ISLAND - YSP`, 800, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `05h00 đến 15h00 ngày 05/04/2026`, `2026-04-04`, `từ 08h00 ngày 04/04/2026`, `18h00 ngày 05/04/2026`, 36000000, 36000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2026-03-31`, `15/03/2026`, `CASPER_ICONIC ISLAND_YSP`, `Hội nghị tri ân khách hàng Casper`, `ICONIC ISLAND - YSP`, 3000, `CÔNG TY CỔ PHẦN TRUYỀN THÔNG CHO Ô`, `16h00 đến 22h00 ngày 31/03/2026`, `2026-03-29`, `từ 09h00 ngày 29/03/2026`, `17h00 ngày 01/04/2026`, 100000000, 100000000, ``, `Chuyển từ 15/03/2026`, `Do khách phụ trách`, ``],
+  [`2026-03-21`, ``, `VPBANK ANNUAL KICK-OFF_ICONIC ISLAND_YSP`, `Hội Nghị Kinh Doanh VPBank - Bứt Tốc 2026`, `ICONIC ISLAND - YSP`, 3000, `CÔNG TY CỔ PHẦN TRUYỀN THÔNG MÌ`, `06h00 đến 17h00 ngày 21/03/2026`, `2026-03-19`, `từ 00h00 ngày 19/03/2026`, `23h00 ngày 21/03/2026`, 60000000, 60000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2026-03-01`, ``, `RUNNING_ICONIC ISLAND_YSP`, `Giải chạy nội bộ`, `ICONIC ISLAND - YSP`, 400, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 15h00 ngày 01/03/2026`, `2026-02-28`, `từ 09h00 ngày 28/02/2026`, `18h00 ngày 01/03/2026`, 24000000, 24000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2026-02-07`, ``, `YEAR END PARTY_WATER FRONT_LePARC`, `Tiệc tất niên`, `WATER FRONT - LEPARC`, 500, `CÔNG TY CỔ PHẦN TẬP ĐOÀN CÔNG NGHỆ QUẢNG ÍCH`, `11h00 đến 17h00 ngày 07/02/2026`, `2026-02-05`, `từ 06h00 ngày 05/02/2026`, `17h00 ngày 07/02/2026`, 0, 0, ``, `Hỗ trợ khách thuê shophouse`, `Do khách phụ trách`, ``],
+  [`2026-02-01`, ``, `WEDDING_AMPHITHEATER_YSP`, `Đám cưới`, `AMPHITHEATER - YSP`, 70, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `11h00 đến 17h00 ngày 01/02/2026`, `2026-02-01`, `từ 06h00 ngày 01/02/2026`, `17h00 ngày 02/02/2026`, 8000000, 8000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2026-01-31`, ``, `Training for Toyota Dealers_CC3_LEPARC`, `Chương trình đào tạo đại lý Toyota`, `CC3 - LEPARC`, 200, `CÔNG TY TNHH THƯƠNG MẠI ATT`, `08h00 đến 17h00 ngày 31/01-01/02/2026`, `2026-01-30`, `từ 09h00 ngày 30/01/2026`, `17h00 ngày 01/02/2026`, 20000000, 20000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2026-01-29`, ``, `Introducing Hilux (Toyota)_CC3_LEPARC`, `Ra mắt mẫu xe Hilux mới (Toyota)`, `CC3 - LEPARC`, 200, `CÔNG TY TNHH THƯƠNG MẠI ATT`, `08h00 đến 17h00 ngày 29/01/2026`, `2026-01-19`, `từ 09h00 ngày 19/01/2026`, `17h00 ngày 29/01/2026`, 19000000, 19000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2026-01-10`, ``, `PRODUCT INTRODUCTION_ICONIC ISLAND_YSP`, `Giới thiệu sản phẩm / Lễ kỷ niệm Tam Sơn`, `ICONIC ISLAND - YSP`, 500, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `09h00 đến 17h00 ngày 10&11/01/2026`, `2026-01-08`, `từ 09h00 ngày 08/01/2026`, `18h00 ngày 12/01/2026`, 37500000, 37500000, `cancelled`, `HỦY`, `Do khách phụ trách`, ``],
+  [`2025-12-24`, ``, `EVENT ĐÔNG FEST_ICONIC ISLAND_YSP`, `"Đông" Fest`, `ICONIC ISLAND - YSP`, 10000, `CÔNG TY CỔ PHẦN TRUYỀN THÔNG VÀ CÔNG NGHỆ KHẢI MINH`, `08h00 đến 22h00 (24–31/12/2025)`, `2025-12-24`, `từ 08h00 ngày 24/12/2025`, `23h00 ngày 31/12/2025`, 300000000, 300000000, ``, `Miễn phí tham dự`, `Do khách phụ trách`, ``],
+  [`2025-12-21`, ``, `EVENT NTPMM_ICONIC ISLAND_YSP`, `Cities of Miracle (NTPMM)`, `ICONIC ISLAND - YSP`, 11000, `CÔNG TY TNHH QUỐC TẾ SONG NHI`, `16h00 đến 22h00 ngày 21/12/2025`, `2025-12-10`, `từ 09h00 ngày 10/12/2025`, `17h00 ngày 23/12/2025`, 100000000, 100000000, ``, `10.000–12.000 pax`, `Do Gamuda phối hợp hỗ trợ vệ sinh trước và sau sự kiện`, ``],
+  [`2025-12-14`, ``, `WEDDING_PAVILLION_LePARC`, `Đám cưới`, `PAVILLION - LEPARC`, 200, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `09h00 đến 15h00 ngày 14/12/2025`, `2025-12-13`, `từ 09h00 ngày 13/12/2025`, `23h00 ngày 14/12/2025`, 5250000, 5250000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-12-14`, ``, `EVENT TEAMBUILDING_PLAY GROUND_YSP`, `Hoạt động nhóm`, `PLAY GROUND - YSP`, 150, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 15h00 ngày 14/12/2025`, `2025-12-13`, `từ 09h00 ngày 13/12/2025`, `18h00 ngày 14/12/2025`, 4500000, 4500000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-12-07`, ``, `EVENT RUNNING_PLAY GROUND_YSP`, `Hoạt động nhóm & Vệ sinh môi trường`, `PLAY GROUND - YSP`, 200, `CÔNG TY CỔ PHẦN GIÁO DỤC VÀ TRẢI NGHIỆM DHOME`, `06h00 đến 15h00 ngày 07/12/2025`, `2025-12-06`, `từ 09h00 ngày 06/12/2025`, `17h00 ngày 07/12/2025`, 9600000, 9600000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-12-06`, ``, `EVENT THE CHRISTMAS GIFT_ICONIC ISLAND_YSP`, `Món Quà Giáng Sinh`, `ICONIC ISLAND - YSP`, 5000, `HỘI THÁNH TIN LÀNH LIÊN HIỆP TRUYỀN GIÁO VIỆT NAM`, `14h00 đến 21h30 ngày 05&06/12/2025`, `2025-12-01`, `từ 09h00 ngày 01/12/2025`, `23h00 ngày 09/12/2025`, 20000000, 300000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-12-02`, ``, `Test Drive Motorbike_CC3_LEPARC`, `Lái thử xe máy`, `CC3 - LEPARC`, 50, `CÔNG TY CỔ PHẦN TRUYỀN THÔNG GIC VIỆT NAM`, `06h00 đến 17h00 ngày 02-04/12/2025`, `2025-11-30`, `từ 09h00 ngày 30/11/2025`, `17h00 ngày 05/12/2025`, 32000000, 32000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-11-29`, ``, `EVENT RUNNING_AMPHITHEATER_YSP`, `Giải chạy nội bộ`, `AMPHITHEATER - YSP`, 150, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 15h00 ngày 29/11/2025`, `2025-11-28`, `từ 09h00 ngày 28/11/2025`, `18h00 ngày 29/11/2025`, 7200000, 7200000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-11-16`, ``, `EVENT RUNNING_PLAY GROUND_YSP`, `Giải chạy nội bộ`, `PLAY GROUND - YSP`, 120, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 15h00 ngày 16/11/2025`, `2025-11-15`, `từ 09h00 ngày 15/11/2025`, `18h00 ngày 16/11/2025`, 4500000, 4500000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-11-15`, ``, `EVENT RUNNING_LAKESIDE_YSP`, `Giải chạy nội bộ`, `LAKESIDE - YSP`, 80, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 15h00 ngày 15/11/2025`, `2025-11-14`, `từ 09h00 ngày 14/11/2025`, `18h00 ngày 15/11/2025`, 3600000, 3600000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-11-14`, ``, `EVENT TEAMBUILDING_PLAY GROUND_YSP`, `Hoạt động nhóm`, `PLAY GROUND - YSP`, 150, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 15h00 ngày 14/11/2025`, `2025-11-13`, `từ 09h00 ngày 13/11/2025`, `18h00 ngày 14/11/2025`, 4500000, 4500000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-11-08`, ``, `EVENT RUNNING_PLAY GROUND_YSP`, `Giải chạy nội bộ`, `PLAY GROUND - YSP`, 150, `CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG VÀ CƠ ĐIỆN IEC`, `06h00 đến 15h00 ngày 08/11/2025`, `2025-11-07`, `từ 09h00 ngày 07/11/2025`, `17h00 ngày 08/11/2025`, 7200000, 7200000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-10-30`, ``, `TAM SON 20_ICONIC ISLAND_YSP`, `Lễ kỷ niệm công ty TNHH Tam Sơn`, `ICONIC ISLAND - YSP`, 800, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `15h00 đến 23h00 ngày 30/10/2025`, `2025-10-21`, `từ 06h00 ngày 21/10/2025`, `23h00 ngày 02/11/2025`, 45000000, 45000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-10-18`, ``, `TEAMBUILDING_PLAY GROUND_YSP`, `Hoạt động nhóm`, `PLAY GROUND - YSP`, 70, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `09h00 đến 15h00 ngày 18/10/2025`, `2025-10-18`, `từ 06h00 ngày 18/10/2025`, `18h00 ngày 18/10/2025`, 3750000, 3750000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-10-16`, `05/10/2025`, `MOONLIT CHILDHOOD_ICONIC ISLAND_YSP`, `Ánh Trăng Tuổi Thơ`, `ICONIC ISLAND - YSP`, 5000, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `13h00 đến 23h00 ngày 16/10/2025`, `2025-10-12`, `từ 06h00 ngày 12/10/2025`, `23h00 ngày 19/10/2025`, 81000000, 81000000, `cancelled`, `HỦY (Chuyển từ 05/10/2025)`, `Do khách phụ trách`, ``],
+  [`2025-10-05`, ``, `EVENT CHARITY RUNNING_WATER FRONT_LEPARC`, `Giải chạy thiện nguyện Nâng Bước Chân Em`, `WATER FRONT - LEPARC`, 700, `CÔNG TY CỔ PHẦN CÔNG NGHỆ HDP VIỆT NAM`, `04h00 đến 12h00 ngày 05/10/2025`, `2025-10-04`, `từ 07h00 ngày 04/10/2025`, `17h00 ngày 05/10/2025`, 0, 10000000, ``, `Nâng Bước Chân Em`, `Do khách phụ trách`, ``],
+  [`2025-10-01`, ``, `EVENT TEAM BUILDING_BAMBOO GARDEN_YSP`, `Hoạt động nhóm`, `BAMBOO GARDEN - YSP`, 200, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `08h00 đến 15h00 ngày 01/10/2025`, `2025-09-30`, `từ 09h00 ngày 30/09/2025`, `18h00 ngày 01/10/2025`, 6000000, 6000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-09-30`, ``, `EVENT TEAM BUILDING_PLAY GROUND_YSP`, `Hoạt động nhóm`, `PLAY GROUND - YSP`, 200, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 15h00 ngày 30/09/2025`, `2025-09-29`, `từ 13h00 ngày 29/09/2025`, `18h00 ngày 30/09/2025`, 6000000, 6000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-09-27`, ``, `EVENT RUNNING_WATER FRONT_LEPARC`, `Giải chạy nội bộ`, `WATER FRONT - LEPARC`, 150, `CÔNG TY CỔ PHẦN VCCORP`, `06h00 đến 12h00 ngày 27/09/2025`, `2025-09-26`, `từ 09h00 ngày 26/09/2025`, `17h00 ngày 27/09/2025`, 8400000, 8400000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-09-20`, ``, `Test Drive Motorbike_CC3_LEPARC`, `Lái thử xe máy`, `CC3 - LEPARC`, 200, `CÔNG TY CỔ PHẦN TRUYỀN THÔNG GIC VIỆT NAM`, `06h00 đến 17h00 ngày 20&21/09/2025`, `2025-09-17`, `từ 09h00 ngày 17/09/2025`, `17h00 ngày 22/09/2025`, 23000000, 23000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-09-17`, ``, `EVENT TEAM BUILDING_PLAY GROUND_YSP`, `Hoạt động nhóm`, `PLAY GROUND - YSP`, 200, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `13h00 đến 19h00 ngày 17/09/2025`, `2025-09-17`, `từ 06h00 ngày 17/09/2025`, `12h00 ngày 18/09/2025`, 6000000, 6000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-09-07`, ``, `HUC FEST (by Redbull)_ICONIC ISLAND_YSP`, `Lễ hội Húc Fest (Redbull)`, `ICONIC ISLAND - YSP`, 10000, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `08h00 đến 23h00 ngày 07/09/2025`, `2025-08-29`, `từ 06h00 ngày 29/08/2025`, `23h00 ngày 11/09/2025`, 151125000, 151125000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-08-16`, ``, `EVENT TEAM BUILDING_LAKESIDE_YSP`, `Hoạt động nhóm`, `LAKESIDE - YSP`, 40, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `13h00 đến 17h00 ngày 16/08/2025`, `2025-08-16`, `từ 12h00 ngày 16/08/2025`, `18h00 ngày 16/08/2025`, 3000000, 3000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-08-10`, ``, `EVENT TEAM BUILDING_PLAY GROUND_YSP`, `Hoạt động nhóm`, `PLAY GROUND - YSP`, 150, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `08h00 đến 15h00 ngày 10/08/2025`, `2025-08-09`, `từ 09h00 ngày 09/08/2025`, `18h00 ngày 10/08/2025`, 4500000, 4500000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-08-01`, `22/07/2025`, `EVENT TEAM BUILDING_ICONIC ISLAND_YSP`, `Hoạt động nhóm & giải chạy nội bộ`, `ICONIC ISLAND - YSP`, 500, `CÔNG TY TNHH TRUYỀN THÔNG VÀ SỰ KIỆN ĐĂNG QUANG`, `06h00 đến 15h00 ngày 01/08/2025`, `2025-07-31`, `từ 06h00 ngày 31/07/2025`, `17h00 ngày 01/08/2025`, 30000000, 30000000, ``, `Chuyển từ 22/07/2025`, `Do khách phụ trách`, ``],
+  [`2025-07-20`, ``, `EVENT TEST DRIVE_CC3_LEPARC`, `Lái thử xe Motor`, `CC3 - LEPARC`, 100, `CÔNG TY TNHH ĐẦU TƯ THƯƠNG MẠI VÀ DU LỊCH QUỐC TẾ HOÀ BÌNH`, `06h00 đến 18h00 ngày 20/07/2025`, `2025-07-16`, `từ 06h00 ngày 16/07/2025`, `22h00 ngày 20/07/2025`, 13000000, 13000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-07-05`, ``, `EVENT CIRCLE K_ICONIC ISLAND_YSP`, `"500 cửa hàng Dẫn đầu tiên phong" Circle K`, `ICONIC ISLAND - YSP`, 10000, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 23h00 ngày 05/07/2025`, `2025-06-28`, `từ 06h00 ngày 28/06/2025`, `22h00 ngày 07/07/2025`, 175500000, 175500000, ``, `Đã ký`, `Do khách phụ trách`, ``],
+  [`2025-06-21`, `22/06/2025`, `EVENT RUNNING_WATER FRONT_LEPARC`, `Giải chạy nội bộ`, `WATER FRONT - LEPARC`, 150, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 15h00 ngày 21/06/2025`, `2025-06-20`, `từ 09h00 ngày 20/06/2025`, `17h00 ngày 21/06/2025`, 8400000, 8400000, ``, `Đã ký`, `Do khách phụ trách`, ``],
+  [`2025-06-15`, ``, `EVENT YOGA_ICONIC ISLAND_YSP`, `Ngày Quốc tế Yoga 2025`, `ICONIC ISLAND - YSP`, 1500, `LIÊN ĐOÀN YOGA THÀNH PHỐ HÀ NỘI`, `06h00 đến 15h00 ngày 15/06/2025`, `2025-06-13`, `từ 09h00 ngày 13/06/2025`, `17h00 ngày 15/06/2025`, 0, 30000000, ``, `Ms. Phước làm HĐ`, `Do khách phụ trách`, ``],
+  [`2025-06-15`, ``, `EVENT RUNNING_SEMICIRCULAR STAGE_YSP`, `Giải chạy nội bộ`, `SEMICIRCULAR STAGE - YSP`, 500, `CÔNG TY CỔ PHẦN VIETRACE365`, `05h00 đến 15h00 ngày 15/06/2025`, `2025-06-13`, `từ 09h00 ngày 13/06/2025`, `17h00 ngày 15/06/2025`, 22750000, 22750000, ``, `Đã ký`, `Do khách phụ trách`, ``],
+  [`2025-06-08`, `25/05/2025`, `EVENT TEAMBUILDING_LAKESIDE_YSP`, `Hoạt động nhóm`, `LAKESIDE - YSP`, 60, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 15h00 ngày 08/06/2025`, `2025-06-07`, `từ 09h00 ngày 07/06/2025`, `17h00 ngày 08/06/2025`, 4000000, 4000000, ``, `Đã ký`, `Do khách phụ trách`, ``],
+  [`2025-06-07`, ``, `EVENT RUNNING_LAKESIDE_YSP`, `Giải chạy nội bộ`, `LAKESIDE - YSP`, 50, `CÔNG TY CỔ PHẦN ĐẦU TƯ CÔNG NGHIỆP THÁI NAM`, `06h00 đến 15h00 ngày 07/06/2025`, `2025-06-06`, `từ 09h00 ngày 06/06/2025`, `17h00 ngày 07/06/2025`, 4800000, 4800000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-06-06`, ``, `EVENT TEAMBUILDING_PLAY GROUND_YSP`, `Hoạt động nhóm`, `PLAY GROUND - YSP`, 250, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `07h00 đến 18h00 ngày 06/06/2025`, `2025-06-05`, `từ 09h00 ngày 05/06/2025`, `21h00 ngày 06/06/2025`, 10000000, 10000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-06-01`, ``, `EVENT NTPMM_ICONIC ISLAND_YSP`, `Cities of Miracle (NTPMM)`, `ICONIC ISLAND - YSP`, 15000, `CÔNG TY TNHH QUỐC TẾ SONG NHI`, `16h00 đến 22h00 ngày 01/06/2025`, `2025-05-23`, `từ 09h00 ngày 23/05/2025`, `17h00 ngày 03/06/2025`, 100000000, 100000000, ``, `Đã ký`, `Do khách phụ trách`, ``],
+  [`2025-06-01`, `25/05/2025`, `EVENT VEHICLE HANDOVER_WATER FRONT & CC3`, `Lễ bàn giao xe`, `WATER FRONT & CC3 - LEPARC`, 100, `CÔNG TY CỔ PHẦN PON DU LỊCH XANH QUẢNG NINH`, `07h00 đến 15h00 ngày 01/06/2025`, `2025-05-31`, `từ 09h00 ngày 31/05/2025`, `17h00 ngày 01/06/2025`, 17000000, 17000000, ``, `Đã ký`, `Do khách phụ trách`, ``],
+  [`2025-05-31`, ``, `EVENT TEAMBUILDING_PAVILLION_LEPARC`, `Hoạt động nhóm`, `PAVILLION - LEPARC`, 100, `KHÚC THỊ THÚY NGỌC`, `07h00 đến 15h00 ngày 31/05/2025`, `2025-05-30`, `từ 09h00 ngày 30/05/2025`, `17h00 ngày 31/05/2025`, 17000000, 17000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-05-19`, ``, `EVENT TEAMBUILDING_LAKESIDE_YSP`, `Hoạt động nhóm`, `LAKESIDE - YSP`, 80, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 15h00 ngày 19/05/2025`, `2025-05-18`, `từ 09h00 ngày 18/05/2025`, `17h00 ngày 19/05/2025`, 4000000, 4000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-05-11`, ``, `EVENT RUNNING_PLAY GROUND_YSP`, `Giải chạy nội bộ`, `PLAY GROUND - YSP`, 200, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 15h00 ngày 11/05/2025`, `2025-05-10`, `từ 09h00 ngày 10/05/2025`, `17h00 ngày 11/05/2025`, 4000000, 4000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-05-10`, ``, `EVENT RUNNING_WATER FRONT_LEPARC`, `Giải chạy nội bộ & Hoạt động nhóm`, `WATER FRONT - LEPARC`, 800, `TRƯỜNG LIÊN CẤP VIETSCHOOL PANDORA`, `06h00 đến 15h00 ngày 10/05/2025`, `2025-05-09`, `từ 09h00 ngày 09/05/2025`, `17h00 ngày 10/05/2025`, 9600000, 9600000, ``, ``, `Do khách phụ trách`, `12/05/2025`],
+  [`2025-04-27`, ``, `EVENT TEAM BUILDING_AMPHITHEATER_YSP`, `Hoạt động nhóm`, `AMPHITHEATER - YSP`, 200, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `12h00 đến 22h00 ngày 27/04/2025`, `2025-04-27`, `từ 06h00 ngày 27/04/2025`, `12h00 ngày 28/04/2025`, 28800000, 28800000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-04-20`, ``, `EVENT RUNNING_ICONIC ISLAND_YSP`, `Giải chạy nội bộ`, `ICONIC ISLAND - YSP`, 1000, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 15h00 ngày 20/04/2025`, `2025-04-19`, `từ 09h00 ngày 19/04/2025`, `17h00 ngày 21/04/2025`, 8000000, 8000000, ``, ``, `Do khách phụ trách`, `12/05/2025`],
+  [`2025-04-12`, ``, `EVENT RUNNING_LAKESIDE_YSP`, `Giải chạy nội bộ`, `LAKESIDE - YSP`, 240, `CÔNG TY TNHH THƯƠNG MẠI VÀ DỊCH VỤ TỔ CHỨC SỰ KIỆN 24H`, `06h00 đến 11h00 ngày 12/04/2025`, `2025-04-11`, `từ 09h00 ngày 11/04/2025`, `17h00 ngày 12/04/2025`, 42000000, 42000000, ``, ``, `Do khách phụ trách`, `23/04/2025`],
+  [`2025-04-05`, ``, `EVENT TEAMBUILDING_ICONIC ISLAND_YSP`, `Giải chạy nội bộ & hoạt động nhóm`, `ICONIC ISLAND - YSP`, 200, `CÔNG TY CỔ PHẦN DU LỊCH VÀ TRUYỀN THÔNG ETV HÀ NỘI`, `06h00 đến 15h00 ngày 05/04/2025`, `2025-04-04`, `từ 09h00 ngày 04/04/2025`, `17h00 ngày 05/04/2025`, 11520000, 11520000, ``, ``, `Do khách phụ trách`, `16/04/2025`],
+  [`2025-03-30`, ``, `EVENT TEAMBUILDING_LAKESIDE_YSP`, `Hoạt động nhóm`, `LAKESIDE - YSP`, 60, `Bà TRẦN THỊ TRANG`, `09h00 đến 15h00 ngày 30/03/2025`, `2025-03-30`, `từ 06h00 ngày 30/03/2025`, `18h00 ngày 30/03/2025`, 24000000, 24000000, ``, ``, `Do khách phụ trách`, `16/04/2025`],
+  [`2025-03-02`, ``, `EVENT RUNNING_SEMICIRCULAR STAGE_YSP`, `Giải chạy nội bộ`, `SEMICIRCULAR STAGE - YSP`, 300, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 15h00 ngày 02/03/2025`, `2025-03-01`, `từ 09h00 ngày 01/03/2025`, `18h00 ngày 02/03/2025`, 4000000, 4000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-03-01`, ``, `EVENT TEAMBUILDING_LAKESIDE_YSP`, `Hoạt động nhóm`, `LAKESIDE - YSP`, 70, `Bà TRẦN THỊ QUỲNH`, `10h00 đến 15h00 ngày 01/03/2025`, `2025-03-01`, `từ 07h00 ngày 01/03/2025`, `18h00 ngày 01/03/2025`, 14400000, 14400000, ``, ``, `Do khách phụ trách`, `02/04/2025`],
+  [`2025-02-28`, ``, `EVENT WEDDING_PAVILLION_LEPARC`, `Đám cưới`, `PAVILLION - LEPARC`, 50, `BÙI THỊ XUÂN`, `15h00 đến 21h00 ngày 28/02/2025`, `2025-02-27`, `từ 09h00 ngày 27/02/2025`, `23h00 ngày 28/02/2025`, 4000000, 4000000, ``, ``, `Do khách phụ trách`, `02/04/2025`],
+  [`2025-02-24`, ``, `EVENT TEAMBUILDING_LAKESIDE_YSP`, `Hoạt động nhóm`, `LAKESIDE - YSP`, 150, `Bà TRẦN THỊ YẾN`, `15h00 đến 22h00 ngày 24/02/2025`, `2025-02-24`, `từ 07h00 ngày 24/02/2025`, `10h00 ngày 25/02/2025`, 7000000, 7000000, ``, ``, `Do khách phụ trách`, `02/04/2025`],
+  [`2025-02-23`, ``, `EVENT RUN WITH ME_ICONIC ISLAND_YSP`, `Giải chạy nội bộ`, `ICONIC ISLAND - YSP`, 1000, `CÔNG TY CP TRUYỀN THÔNG DAISY`, `06h00 đến 15h00 ngày 23/02/2025`, `2025-02-21`, `từ 09h00 ngày 21/02/2025`, `17h00 ngày 23/02/2025`, 6000000, 6000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-02-22`, ``, `EVENT RUNNING_LAKESIDE_YSP`, `Giải chạy nội bộ`, `LAKESIDE - YSP`, 80, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 15h00 ngày 22/02/2025`, `2025-02-21`, `từ 09h00 ngày 21/02/2025`, `17h00 ngày 22/02/2025`, 0, 0, ``, `Charity event`, `Do khách phụ trách`, ``],
+  [`2025-02-15`, ``, `EVENT RUNNING_ICONIC ISLAND_YSP`, `Giải chạy nội bộ`, `ICONIC ISLAND - YSP`, 400, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 15h00 ngày 15/02/2025`, `2025-02-14`, `từ 09h00 ngày 14/02/2025`, `17h00 ngày 16/02/2025`, 4800000, 4800000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-01-21`, ``, `EVENT YEAR END PARTY_WATER FRONT_LEPARC`, `Tiệc Tất Niên`, `WATER FRONT - LEPARC`, 300, `CÔNG TY CỔ PHẦN TẬP ĐOÀN CÔNG NGHỆ QUẢNG ÍCH`, `10h00 đến 22h00 ngày 21/01/2025`, `2025-01-20`, `từ 09h00 ngày 20/01/2025`, `17h00 ngày 22/01/2025`, 24000000, 24000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-01-19`, ``, `EVENT TEAMBUILDING_ICONIC ISLAND_YSP`, `Hoạt động nhóm (Tenant YEP)`, `ICONIC ISLAND - YSP`, 800, `CÔNG TY CỔ PHẦN TRUYỀN THÔNG ĐA PHƯƠNG TIỆN PMG`, `06h00 đến 15h00 ngày 19/01/2025`, `2025-01-17`, `từ 06h00 ngày 17/01/2025`, `20h00 ngày 19/01/2025`, 0, 0, ``, `Tenant Year End Party`, `Do khách phụ trách`, ``],
+  [`2025-01-14`, ``, `EVENT TET MARKET_SEMICIRCULAR STAGE_YSP`, `Hoạt động nhóm / Tet Market`, `SEMICIRCULAR STAGE - YSP`, 200, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 15h00 ngày 14/01/2025`, `2025-01-13`, `từ 09h00 ngày 13/01/2025`, `23h00 ngày 14/01/2025`, 30000000, 30000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-01-12`, ``, `EVENT PROUND FESTIVAL_ICONIC ISLAND_YSP`, `Proud Concert`, `ICONIC ISLAND - YSP`, 10000, `CÔNG TY TNHH TRUYỀN THÔNG EAST`, `08h00 đến 23h00 ngày 12/01/2025`, `2025-01-06`, `từ 00h00 ngày 06/01/2025`, `23h00 ngày 14/01/2025`, 8000000, 8000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-01-11`, ``, `EVENT WEDDING_PAVILLION_LEPARC`, `Đám cưới`, `PAVILLION - LEPARC`, 300, `VƯƠNG MẠNH THẮNG`, `15h00 đến 21h00 ngày 11/01/2025`, `2025-01-10`, `từ 09h00 ngày 10/01/2025`, `23h00 ngày 11/01/2025`, 150000000, 150000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-01-05`, ``, `EVENT TEAMBUILDING_BAMBOO GARDEN_YSP`, `Hoạt động nhóm`, `BAMBOO GARDEN - YSP`, 200, `CÔNG TY CỔ PHẦN THƯƠNG MẠI DỊCH VỤ QUỐC TẾ VIỆT THÁI SƠN`, `06h00 đến 15h00 ngày 05/01/2025`, `2025-01-04`, `từ 09h00 ngày 04/01/2025`, `17h00 ngày 05/01/2025`, 9000000, 9000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-01-03`, ``, `EVENT RUNNING_LAKESIDE_YSP`, `Giải chạy nội bộ`, `LAKESIDE - YSP`, 60, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 15h00 ngày 03/01/2025`, `2025-01-02`, `từ 09h00 ngày 02/01/2025`, `17h00 ngày 03/01/2025`, 8000000, 8000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2025-01-02`, ``, `EVENT GALA_ICONIC ISLAND_YSP`, `Tiệc tất niên cuối năm`, `ICONIC ISLAND - YSP`, 400, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `13h00 đến 22h00 ngày 02/01/2025`, `2025-01-01`, `từ 09h00 ngày 01/01/2025`, `17h00 ngày 03/01/2025`, 4800000, 4800000, ``, ``, `Do khách phụ trách`, ``],
+  [`2024-12-29`, ``, `EVENT GALA & RUNNING_ICONIC ISLAND_YSP`, `Gala & Giải chạy nội bộ`, `ICONIC ISLAND - YSP`, 400, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `13h00 đến 22h00 ngày 29/12/2024`, `2024-12-28`, `từ 09h00 ngày 28/12/2024`, `17h00 ngày 30/12/2024`, 20000000, 20000000, ``, ``, `Do khách phụ trách`, ``],
+  [`2024-12-14`, ``, `EVENT SUBARU TEST DRIVE_CC3_LEPARC`, `Lái thử xe Subaru`, `CC3 - LEPARC`, 200, `CÔNG TY CỔ PHẦN SẢN XUẤT VÀ ĐẦU TƯ TRUYỀN THÔNG LIÊN MINH`, `08h00 đến 17h00 ngày 14,15/12/2024`, `2024-12-11`, `từ 08h00 ngày 11/12/2024`, `17h00 ngày 16/12/2024`, 0, 0, ``, ``, `Do khách phụ trách`, ``],
+  [`2024-12-14`, ``, `EVENT CHRISTMAS OF HOPE_ICONIC ISLAND_YSP`, `Giáng Sinh Hy Vọng`, `ICONIC ISLAND - YSP`, 10000, `HỘI THÁNH TIN LÀNH VIỆT NAM (MIỀN BẮC)`, `14h00 đến 21h30 ngày 14/12/2024`, `2024-12-11`, `từ 09h00 ngày 11/12/2024`, `09h00 ngày 16/12/2024`, 0, 0, ``, ``, `Do khách phụ trách`, ``],
+  [`2024-12-08`, ``, `EVENT TEAMBUILDING_PLAY GROUND_YSP`, `Hoạt động nhóm`, `PLAY GROUND - YSP`, 120, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `08h00 đến 14h00 ngày 08/12/2024`, `2024-12-07`, `từ 09h00 ngày 07/12/2024`, `17h00 ngày 08/12/2024`, 0, 0, ``, ``, `Do khách phụ trách`, ``],
+  [`2024-11-24`, ``, `EVENT CUSTOMER CONFERENCE_SEMICIRCULAR STAGE_YSP`, `Hội nghị khách hàng`, `SEMICIRCULAR STAGE - YSP`, 200, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `08h00 đến 17h00 ngày 24/11/2024`, `2024-11-22`, `từ 06h00 ngày 22/11/2024`, `21h00 ngày 24/11/2024`, 0, 0, ``, ``, `Do khách phụ trách`, ``],
+  [`2024-11-24`, ``, `EVENT TEAMBUILDING_ICONIC ISLAND_YSP`, `Hội nghị khách hàng`, `ICONIC ISLAND - YSP`, 300, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `15h00 đến 21h00 ngày 24/11/2024`, `2024-11-23`, `từ 14h00 ngày 23/11/2024`, `09h00 ngày 25/11/2024`, 0, 0, ``, ``, `Do khách phụ trách`, ``],
+  [`2024-11-23`, ``, `EVENT RUNNING_LAKESIDE_YSP`, `Giải chạy nội bộ`, `LAKESIDE - YSP`, 80, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 12h00 ngày 23/11/2024`, `2024-11-22`, `từ 09h00 ngày 22/11/2024`, `17h00 ngày 23/11/2024`, 0, 0, ``, ``, `Do khách phụ trách`, ``],
+  [`2024-11-19`, ``, `EVENT WEDDING_PAVILLION_LEPARC`, `Đám cưới`, `PAVILLION - LEPARC`, 200, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `10h00 đến 15h00 ngày 19/11/2024`, `2024-11-18`, `từ 08h00 ngày 18/11/2024`, `12h00 ngày 20/11/2024`, 0, 0, ``, ``, `Do khách phụ trách`, ``],
+  [`2024-11-17`, ``, `EVENT RUNNING_PLAY GROUND_YSP`, `Giải chạy nội bộ`, `PLAY GROUND - YSP`, 120, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 12h00 ngày 17/11/2024`, `2024-11-16`, `từ 09h00 ngày 16/11/2024`, `17h00 ngày 17/11/2024`, 0, 0, ``, ``, `Do khách phụ trách`, ``],
+  [`2024-11-17`, ``, `EVENT FAMILY DAY_ICONIC ISLAND_YSP`, `Ngày Hội Gia Đình`, `ICONIC ISLAND - YSP`, 1600, `CÔNG TY TNHH TƯ VẤN GIẢI PHÁP SÁNG TẠO`, `06h00 đến 15h00 ngày 17/11/2024`, `2024-11-15`, `từ 08h00 ngày 15/11/2024`, `17h00 ngày 17/11/2024`, 0, 0, ``, ``, `Do khách phụ trách`, ``],
+  [`2024-11-10`, ``, `EVENT RUNNING_WATER FRONT_LEPARC`, `Giải chạy nội bộ`, `WATER FRONT - LEPARC`, 200, `CÔNG TY CỔ PHẦN MIDU MENAQ7`, `06h00 đến 12h00 ngày 10/11/2024`, `2024-11-09`, `từ 09h00 ngày 09/11/2024`, `17h00 ngày 10/11/2024`, 0, 0, ``, ``, `Do khách phụ trách`, ``],
+  [`2024-11-09`, ``, `EVENT TEAMBUILDING_ICONIC ISLAND_YSP`, `Ngày Hội Gia Đình`, `ICONIC ISLAND - YSP`, 100, `CÔNG TY CỔ PHẦN DỊCH VỤ VÀ TỔ CHỨC SỰ KIỆN TRUYỀN THÔNG ALPHA VIỆT NAM`, `06h00 đến 12h00 ngày 09/11/2024`, `2024-11-08`, `từ 09h00 ngày 08/11/2024`, `12h00 ngày 09/11/2024`, 0, 0, ``, ``, `Do khách phụ trách`, ``],
+  [`2024-11-08`, `13/09/2024`, `EVENT TEAMBUILDING_AMPHITHEATER_YSP`, `Hoạt động nhóm`, `AMPHITHEATER - YSP`, 70, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `15h00 đến 21h00 ngày 08/11/2024`, `2024-11-08`, `từ 04h00 ngày 08/11/2024`, `12h00 ngày 09/11/2024`, 0, 0, ``, `Chuyển từ 13/09/2024`, `Do khách phụ trách`, ``],
+  [`2024-11-08`, ``, `EVENT TEAMBUILDING_PLAY GROUND_YSP`, `Hoạt động nhóm`, `PLAY GROUND - YSP`, 150, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `08h00 đến 12h00 ngày 08/11/2024`, `2024-11-07`, `từ 09h00 ngày 07/11/2024`, `17h00 ngày 08/11/2024`, 0, 0, ``, ``, `Do khách phụ trách`, ``],
+  [`2024-11-03`, `08/09/2024`, `EVENT RUNNING_SEMICIRCULAR STAGE_YSP`, `Giải chạy thiện nguyện`, `SEMICIRCULAR STAGE - YSP`, 2000, `CÔNG TY TNHH VÌ TƯƠNG LAI VIỆT NAM`, `06h00 đến 12h00 ngày 03/11/2024`, `2024-11-02`, `từ 09h00 ngày 02/11/2024`, `17h00 ngày 03/11/2024`, 0, 0, ``, `Chuyển từ 08/09/2024`, `Do khách phụ trách`, ``],
+  [`2024-11-02`, `07/09/2024`, `EVENT RUNNING_WATER FRONT_LEPARC`, `Giải chạy nội bộ`, `WATER FRONT - LEPARC`, 500, `CÔNG TY CỔ PHẦN RACE VIỆT NAM`, `06h00 đến 12h00 ngày 02/11/2024`, `2024-11-01`, `từ 09h00 ngày 01/11/2024`, `17h00 ngày 02/11/2024`, 0, 0, ``, `Chuyển từ 07/09/2024`, `Do khách phụ trách`, ``],
+  [`2024-10-26`, ``, `EVENT CONCERT_ICONIC ISLAND_YSP`, `Chương trình ca nhạc`, `ICONIC ISLAND - YSP`, 10000, `CÔNG TY QUỐC TẾ SONG NHI`, `18h00 đến 23h00 ngày 26/10/2024`, `2024-10-19`, `từ 09h00 ngày 19/10/2024`, `17h00 ngày 28/10/2024`, 0, 0, ``, ``, `Do khách phụ trách`, ``],
+  [`2024-10-20`, ``, `EVENT CHARITY RUNNING_WATER FRONT_LEPARC`, `Giải chạy thiện nguyện`, `WATER FRONT - LEPARC`, 1500, `CÔNG TY TNHH SÁNG KIẾN UNG THƯ MUỐI`, `04h00 đến 12h00 ngày 20/10/2024`, `2024-10-19`, `từ 07h00 ngày 19/10/2024`, `17h00 ngày 20/10/2024`, 0, 0, ``, ``, `Do khách phụ trách`, ``],
+  [`2024-10-19`, ``, `EVENT TEAMBUILDING_LAKESIDE_YSP`, `Hoạt động nhóm`, `LAKESIDE - YSP`, 60, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `08h00 đến 15h00 ngày 19/10/2024`, `2024-10-18`, `từ 09h00 ngày 18/10/2024`, `17h00 ngày 19/10/2024`, 0, 0, ``, ``, `Do khách phụ trách`, ``],
+  [`2024-10-19`, ``, `EVENT TEAMBUILDING_BAMBOO GARDEN_YSP`, `Hoạt động nhóm`, `BAMBOO GARDEN - YSP`, 70, `Mr. NGUYỄN THANH BÌNH`, `06h00 đến 15h00 ngày 19/10/2024`, `2024-10-18`, `từ 09h00 ngày 18/10/2024`, `17h00 ngày 19/10/2024`, 0, 0, ``, ``, `Do khách phụ trách`, ``],
+  [`2024-10-19`, ``, `EVENT RUNNING_AMPHITHEATER_YSP`, `Giải chạy nội bộ`, `AMPHITHEATER - YSP`, 200, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 12h00 ngày 19/10/2024`, `2024-10-18`, `từ 09h00 ngày 18/10/2024`, `17h00 ngày 19/10/2024`, 0, 0, ``, ``, `Do khách phụ trách`, ``],
+  [`2024-10-13`, ``, `EVENT CHARITY RUNNING_WATER FRONT_LEPARC`, `Giải chạy thiện nguyện`, `WATER FRONT - LEPARC`, 700, `CÔNG TY CỔ PHẦN CÔNG NGHỆ HDP VIỆT NAM`, `04h00 đến 12h00 ngày 13/10/2024`, `2024-10-12`, `từ 07h00 ngày 12/10/2024`, `17h00 ngày 13/10/2024`, 0, 0, ``, ``, `Do khách phụ trách`, ``],
+  [`2024-10-05`, ``, `EVENT RUNNING_WATER FRONT_LEPARC`, `Giải chạy nội bộ`, `WATER FRONT - LEPARC`, 100, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 12h00 ngày 05/10/2024`, `2024-10-04`, `từ 09h00 ngày 04/10/2024`, `17h00 ngày 05/10/2024`, 0, 0, ``, ``, `Do khách phụ trách`, ``],
+  [`2024-09-29`, ``, `EVENT RUNNING_ICONIC ISLAND_YSP`, `Giải chạy Công Trình Xanh Việt Nam 2024`, `ICONIC ISLAND - YSP`, 1000, `TRUNG TÂM TRUYỀN THÔNG BÁO XÂY DỰNG`, `06h00 đến 15h00 ngày 29/09/2024`, `2024-09-28`, `từ 09h00 ngày 28/09/2024`, `17h00 ngày 29/09/2024`, 0, 0, ``, ``, `Do khách phụ trách`, ``],
+  [`2024-09-22`, `15/09/2024`, `EVENT RUNNING_LAKESIDE_YSP`, `Giải chạy nội bộ`, `LAKESIDE - YSP`, 80, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 12h00 ngày 22/09/2024`, `2024-09-21`, `từ 09h00 ngày 21/09/2024`, `17h00 ngày 22/09/2024`, 0, 0, ``, `Chuyển từ 15/09/2024`, `Do khách phụ trách`, ``],
+  [`2024-09-06`, ``, `EVENT RUNNING_SEMICIRCULAR STAGE_YSP`, `Giải chạy nội bộ`, `SEMICIRCULAR STAGE - YSP`, 100, `CÔNG TY TNHH SEREIN VIỆT NAM`, `15h00 đến 20h00 ngày 06/09/2024`, `2024-09-06`, `từ 06h00 ngày 06/09/2024`, `23h00 ngày 06/09/2024`, 0, 0, ``, ``, `Do khách phụ trách`, ``],
+  [`2024-08-25`, ``, `EVENT RUNNING_WATER FRONT_LEPARC`, `Giải chạy nội bộ`, `WATER FRONT - LEPARC`, 200, `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`, `06h00 đến 12h00 ngày 25/08/2024`, `2024-08-24`, `từ 09h00 ngày 24/08/2024`, `17h00 ngày 25/08/2024`, 0, 0, ``, ``, `Do khách phụ trách`, ``]
+];
+
+const DEFAULT_CONTRACTS = [
+  {
+    id: `c_1`,
+    contractNo: `GLVN/9.02/2026/VLC/101`,
+    signDate: `2026-12-08`,
+    agency: `CÔNG TY TNHH DU LỊCH VÀ SỰ KIỆN THÁNH GIÓNG`,
+    rep: `Ông TRỊNH NHẬT ĐÔNG`,
+    role: `Giám Đốc`,
+    phone: `0985 629 628`,
+    tax: `0110655873`,
+    bankAccount: `09856296288`,
+    bankName: `Ngân hàng Thương mại Cổ phần Quân đội (MBBank)`,
+    bankBranch: `CN Đông Anh`,
+    venue: `LAKESIDE - YSP`,
+    eventDate: `2026-12-20`,
+    eventTime: `06h00 đến 12h00`,
+    setupTime: `từ 08h00 ngày 19/12/2026`,
+    handoverTime: `16h00 ngày 20/12/2026`,
+    activity: `Giải chạy nội bộ`,
+    pax: 80,
+    fee: 4800000,
+    deposit: 4800000,
+    security: `Do khách phụ trách`
+  },
+  {
+    id: `c_2`,
+    contractNo: `GLVN/9.02/2025/VLC/042`,
+    signDate: `2025-06-25`,
+    agency: `CÔNG TY TNHH VẬN TẢI VÀ TRUYỀN THÔNG BẮC NAM`,
+    rep: `Đại diện Bắc Nam`,
+    role: `Giám Đốc`,
+    phone: `0904 000 000`,
+    tax: `0100000001`,
+    bankAccount: ``,
+    bankName: `Ngân hàng Thương mại Cổ phần Ngoại thương Việt Nam (Vietcombank)`,
+    bankBranch: `CN Hà Nội`,
+    venue: `ICONIC ISLAND - YSP`,
+    eventDate: `2025-07-05`,
+    eventTime: `06h00 đến 23h00`,
+    setupTime: `từ 06h00 ngày 28/06/2025`,
+    handoverTime: `22h00 ngày 07/07/2025`,
+    activity: `"500 cửa hàng Dẫn đầu tiên phong" Circle K`,
+    pax: 10000,
+    fee: 175500000,
+    deposit: 175500000,
+    security: `Do khách phụ trách`
+  },
+  {
+    id: `c_3`,
+    contractNo: `GLVN/9.02/2025/VLC/038`,
+    signDate: `2025-05-20`,
+    agency: `CÔNG TY TNHH QUỐC TẾ SONG NHI`,
+    rep: `Đại diện Song Nhi`,
+    role: `Giám Đốc`,
+    phone: ``,
+    tax: ``,
+    bankAccount: ``,
+    bankName: `Ngân hàng Thương mại Cổ phần Kỹ thương Việt Nam (Techcombank)`,
+    bankBranch: `CN Hà Nội`,
+    venue: `ICONIC ISLAND - YSP`,
+    eventDate: `2025-06-01`,
+    eventTime: `16h00 đến 22h00`,
+    setupTime: `từ 09h00 ngày 23/05/2025`,
+    handoverTime: `17h00 ngày 03/06/2025`,
+    activity: `Cities of Miracle (NTPMM)`,
+    pax: 15000,
+    fee: 100000000,
+    deposit: 100000000,
+    security: `Do khách phụ trách`
+  },
+  {
+    id: `c_4`,
+    contractNo: `GLVN/9.02/2025/VLC/039`,
+    signDate: `2025-06-10`,
+    agency: `CÔNG TY CỔ PHẦN VIETRACE365`,
+    rep: `Đại diện Vietrace365`,
+    role: `Giám Đốc`,
+    phone: ``,
+    tax: ``,
+    bankAccount: ``,
+    bankName: ``,
+    bankBranch: ``,
+    venue: `SEMICIRCULAR STAGE - YSP`,
+    eventDate: `2025-06-15`,
+    eventTime: `05h00 đến 15h00`,
+    setupTime: `từ 09h00 ngày 13/06/2025`,
+    handoverTime: `17h00 ngày 15/06/2025`,
+    activity: `Giải chạy nội bộ`,
+    pax: 500,
+    fee: 22750000,
+    deposit: 22750000,
+    security: `Do khách phụ trách`
+  },
+  {
+    id: `c_5`,
+    contractNo: `GLVN/9.02/2025/VLC/036`,
+    signDate: `2025-05-29`,
+    agency: `CÔNG TY CỔ PHẦN PON DU LỊCH XANH QUẢNG NINH`,
+    rep: `Đại diện PON Quảng Ninh`,
+    role: `Giám Đốc`,
+    phone: ``,
+    tax: ``,
+    bankAccount: ``,
+    bankName: ``,
+    bankBranch: ``,
+    venue: `WATER FRONT & CC3 - LEPARC`,
+    eventDate: `2025-06-01`,
+    eventTime: `07h00 đến 15h00`,
+    setupTime: `từ 09h00 ngày 31/05/2025`,
+    handoverTime: `17h00 ngày 01/06/2025`,
+    activity: `Lễ bàn giao xe`,
+    pax: 100,
+    fee: 17000000,
+    deposit: 17000000,
+    security: `Do khách phụ trách`
+  }
+];
+
+function classifyEvent(title, activity) {
+  const s = `${title} ${activity}`.toLowerCase();
+  if (s.includes(`wedding`) || s.includes(`đám cưới`)) return `Wedding`;
+  if (s.includes(`running`) || s.includes(`chạy`) || s.includes(`run with me`)) return `Running`;
+  if (s.includes(`fest`) || s.includes(`concert`) || s.includes(`music`) || s.includes(`nhạc`) || s.includes(`ntpmm`) || s.includes(`cities of miracle`) || s.includes(`christmas`) || s.includes(`giáng sinh`)) return `Music`;
+  if (s.includes(`teambuilding`) || s.includes(`team building`) || s.includes(`hoạt động nhóm`) || s.includes(`family day`) || s.includes(`ngày hội gia đình`)) return `Teambuilding`;
+  if (s.includes(`toyota`) || s.includes(`test drive`) || s.includes(`lái thử`) || s.includes(`casper`) || s.includes(`vpbank`) || s.includes(`circle k`) || s.includes(`tam sơn`) || s.includes(`conference`) || s.includes(`hội nghị`) || s.includes(`product`) || s.includes(`sản phẩm`) || s.includes(`year end`) || s.includes(`tất niên`) || s.includes(`gala`) || s.includes(`bàn giao xe`)) return `Corporate`;
+  return `Other`;
+}
+
+function buildInitialEvents() {
+  return RAW_EVENTS.map((r, i) => ({
+    id: `ev_${i + 1}`,
+    date: r[0],
+    movedFrom: r[1],
+    title: r[2],
+    activity: r[3],
+    venue: r[4],
+    pax: r[5],
+    agency: r[6],
+    eventTime: r[7],
+    setupStart: r[8],
+    setupTime: r[9],
+    handoverTime: r[10],
+    fee: r[11],
+    deposit: r[12],
+    manualStatus: r[13] || ``,
+    postponedDate: ``,
+    note: r[14],
+    security: r[15],
+    refundSubmitted: r[16],
+    category: classifyEvent(r[2], r[3])
+  }));
+}
+
+let STATE = {
+  lang: `vi`,
+  theme: `dark`,
+  activeTab: `tab1`,
+  events: buildInitialEvents(),
+  contracts: JSON.parse(JSON.stringify(DEFAULT_CONTRACTS)),
+  calYear: 2026,
+  calMonth: 11,
+  page: 1,
+  pageSize: 20
+};
+
+let CHARTS = { catPie: null, venueBar: null, repCombo: null, repDonut: null, repVenue: null };
+
+const I18N = {
+  vi: {
+    appTitle: `Gamuda City — Quản lý Sự kiện, Báo giá & Hợp đồng`,
+    appSubtitle: `Hệ thống điều hành LePARC & Công viên Yên Sở (YSP) • Dữ liệu 2024–2026`,
+    copyright: `Website được phát triển bởi Lê Hoàng Minh (G10658) - Leasing (RCSD)`,
+    autoSaved: `Đã tự động lưu`,
+    themeDark: `Tối`,
+    themeLight: `Sáng`,
+    themeSystem: `Hệ thống`,
+    resetBtn: `Khôi phục dữ liệu gốc`,
+    exportHtmlBtn: `Xuất file HTML mới nhất`,
+    tab1: `1. Dashboard & Lịch sự kiện`,
+    tab2: `2. Tính giá thuê & Báo giá`,
+    tab3: `3. Khách đã ký Hợp đồng`,
+    tab4: `4. Báo cáo & Thống kê`,
+    filterTitle: `Bộ lọc đa điều kiện & Thêm sự kiện`,
+    addEventBtn: `Thêm sự kiện mới`,
+    searchLabel: `Tìm kiếm`,
+    yearLabel: `Năm`,
+    venueLabel: `Địa điểm`,
+    catLabel: `Phân loại`,
+    statusLabel: `Trạng thái`,
+    catChartTitle: `Cơ cấu loại hình sự kiện`,
+    excludeCancelNote: `Không tính sự kiện Hủy`,
+    venueMonthChartTitle: `Tần suất địa điểm & theo tháng`,
+    calTitle: `Lịch tương tác (Hiển thị cả ngày Setup & Sự kiện)`,
+    tableTitle: `Danh sách Sự kiện Toàn diện (2024–2026)`,
+    perPage: `Dòng/trang:`,
+    colTimeStatus: `Thời gian & Trạng thái`,
+    colEventCat: `Sự kiện & Phân loại`,
+    colVenuePax: `Địa điểm & Quy mô`,
+    colAgency: `Đơn vị tổ chức`,
+    colFinance: `Tài chính & HĐ`,
+    colActions: `Thao tác`,
+    prevPage: `Trước`,
+    nextPage: `Sau`,
+    calcInputTitle: `Thông số Tính giá thuê địa điểm`,
+    qVenueLabel: `Khu vực thuê`,
+    qPaxLabel: `Số lượng người tham gia (Pax)`,
+    qExtraSetupLabel: `Số ngày setup thêm (+10%/ngày)`,
+    qDiscountLabel: `Mức chiết khấu`,
+    qRunCheck: `Phụ thu đặc thù`,
+    qIsRunningText: `Giải chạy (+20% Giá địa điểm)`,
+    qClientLabel: `Khách hàng / Đơn vị dự kiến`,
+    qDateLabel: `Ngày sự kiện dự kiến`,
+    qEventNameLabel: `Tên / Nội dung sự kiện`,
+    quotePreviewTitle: `Phiếu Báo Giá Dự Kiến`,
+    qClientRow: `Đơn vị đề nghị`,
+    qEventRow: `Nội dung & Ngày`,
+    qBaseFeeRow: `Giá địa điểm (sau áp Giá Min)`,
+    qRunFeeRow: `Phụ thu Giải chạy (+20%)`,
+    qSetupFeeRow: `Phí ngày setup thêm (+10%/ngày)`,
+    qDiscountRow: `Chiết khấu áp dụng`,
+    qFinalFeeRow: `Giá thuê dự kiến (sau CK, gồm VAT & điện)`,
+    qDepositRow: `Tiền đặt cọc dự kiến (100% giá thuê)`,
+    qGrandTotalRow: `Tổng thanh toán trước sự kiện`,
+    printQuoteBtn: `Xuất Phiếu Báo Giá (In / Lưu PDF)`,
+    lockToDashBtn: `Chốt lịch & Lưu vào Dashboard`,
+    zaloTitle: `Tin nhắn báo giá nhanh qua Zalo`,
+    copyZaloBtn: `Copy tin nhắn Zalo`,
+    contractFormTitle: `Hồ sơ Hợp đồng Thuê Địa Điểm`,
+    contractSub: `Tự động gợi ý khách cũ, ngân hàng chuẩn pháp lý & sinh tin nhắn bộ phận`,
+    clearFormBtn: `Làm mới Form`,
+    cNoLabel: `Số Hợp đồng`,
+    cSignDateLabel: `Ngày ký HĐ`,
+    cAgencyLabel: `Tên Công ty / Đơn vị thuê (gõ để gợi ý khách cũ)`,
+    cRepLabel: `Người đại diện`,
+    cRoleLabel: `Chức vụ`,
+    cPhoneLabel: `Số điện thoại`,
+    cTaxLabel: `Mã số thuế / CCCD`,
+    cAccLabel: `Số tài khoản hoàn cọc`,
+    cBankLabel: `Ngân hàng (gõ tắt: MBBank, VCB, TCB...)`,
+    cBranchLabel: `Chi nhánh ngân hàng`,
+    cVenueLabel: `Vị trí thuê`,
+    cCustomVenueLabel: `Nhập vị trí thuê khác`,
+    cEventDateLabel: `Ngày sự kiện`,
+    cEventTimeLabel: `Giờ sự kiện`,
+    cSetupTimeLabel: `Thời gian Setup`,
+    cHandoverLabel: `Hoàn trả mặt bằng`,
+    cActivityLabel: `Nội dung sự kiện`,
+    cPaxLabel: `Số lượng (Pax)`,
+    cFeeLabel: `Phí thuê (VND)`,
+    cDepLabel: `Tiền đặt cọc (VND)`,
+    cSecLabel: `Công tác an ninh, bảo vệ, vệ sinh`,
+    cSecCustomLabel: `Nội dung an ninh/vệ sinh tùy chỉnh`,
+    saveContractBtn: `Lưu Hợp đồng & Tạo tin nhắn`,
+    contractListTitle: `Danh sách Khách hàng đã ký Hợp đồng`,
+    colContract: `Số HĐ & Ngày ký`,
+    colClientLegal: `Đơn vị & Đại diện`,
+    colBankTax: `MST & Tài khoản hoàn cọc`,
+    colEventSummary: `Sự kiện & Tài chính`,
+    repFilterTitle: `Bộ lọc Báo cáo & Thống kê Chi tiết`,
+    printReportBtn: `In / Xuất Báo Cáo PDF`,
+    monthLabel: `Tháng`,
+    weekLabel: `Tuần trong tháng`,
+    repTrendTitle: `Biểu đồ Kết hợp Doanh thu & Số lượng Sự kiện (hiển thị số trực tiếp)`,
+    repDonutTitle: `Cơ cấu Loại hình (Số lượng & %)`,
+    repVenueTitle: `Hiệu suất Địa điểm (Số sự kiện & Tổng Pax)`,
+    repTableTitle: `Bảng Tổng hợp Số liệu Chi tiết theo Địa điểm`,
+    colActiveEv: `Sự kiện thực tế`,
+    colCancelEv: `Sự kiện hủy`,
+    colTotalPax: `Tổng khách (Pax)`,
+    colRev: `Tổng doanh thu (VND)`,
+    sourceNote: `Nguồn dữ liệu: Bảng tính giá LePARC–YSP (12/08/2026), Lịch Calendar (08/12/2026) & Hợp đồng mẫu GLVN/9.02/2026/VLC/101`
+  },
+  en: {
+    appTitle: `Gamuda City — Events, Quotation & Contracts Portal`,
+    appSubtitle: `LePARC & Yen So Park (YSP) Operations • 2024–2026 Records`,
+    copyright: `Website developed by Le Hoang Minh (G10658) - Leasing (RCSD)`,
+    autoSaved: `Auto-saved`,
+    themeDark: `Dark`,
+    themeLight: `Light`,
+    themeSystem: `System`,
+    resetBtn: `Reset Original Data`,
+    exportHtmlBtn: `Export Latest HTML`,
+    tab1: `1. Dashboard & Calendar`,
+    tab2: `2. Pricing & Quotation`,
+    tab3: `3. Signed Contracts`,
+    tab4: `4. Analytics & Reports`,
+    filterTitle: `Multi-Filters & Event Management`,
+    addEventBtn: `Add New Event`,
+    searchLabel: `Search`,
+    yearLabel: `Year`,
+    venueLabel: `Venue`,
+    catLabel: `Category`,
+    statusLabel: `Status`,
+    catChartTitle: `Event Category Breakdown`,
+    excludeCancelNote: `Excludes Cancelled`,
+    venueMonthChartTitle: `Monthly & Venue Frequency`,
+    calTitle: `Interactive Calendar (Setup & Event Dates)`,
+    tableTitle: `Comprehensive Event Registry (2024–2026)`,
+    perPage: `Rows/page:`,
+    colTimeStatus: `Time & Status`,
+    colEventCat: `Event & Category`,
+    colVenuePax: `Venue & Scale`,
+    colAgency: `Organizer / Agency`,
+    colFinance: `Finance & Contract`,
+    colActions: `Actions`,
+    prevPage: `Prev`,
+    nextPage: `Next`,
+    calcInputTitle: `Venue Pricing Parameters`,
+    qVenueLabel: `Leased Venue`,
+    qPaxLabel: `Expected Participants (Pax)`,
+    qExtraSetupLabel: `Extra Setup Days (+10%/day)`,
+    qDiscountLabel: `Discount Rate`,
+    qRunCheck: `Special Surcharge`,
+    qIsRunningText: `Running Event (+20% Venue Fee)`,
+    qClientLabel: `Prospective Client / Agency`,
+    qDateLabel: `Planned Event Date`,
+    qEventNameLabel: `Event Activity / Title`,
+    quotePreviewTitle: `Estimated Rental Quotation`,
+    qClientRow: `Client / Agency`,
+    qEventRow: `Activity & Date`,
+    qBaseFeeRow: `Venue Fee (Min Floor Applied)`,
+    qRunFeeRow: `Running Surcharge (+20%)`,
+    qSetupFeeRow: `Extra Setup Days (+10%/day)`,
+    qDiscountRow: `Discount Applied`,
+    qFinalFeeRow: `Estimated Rental Fee (incl. VAT & power)`,
+    qDepositRow: `Security Deposit (100% of fee)`,
+    qGrandTotalRow: `Total Payable Prior to Event`,
+    printQuoteBtn: `Export Quotation (Print / PDF)`,
+    lockToDashBtn: `Confirm & Save to Dashboard`,
+    zaloTitle: `Quick Zalo Quotation Message`,
+    copyZaloBtn: `Copy Zalo Message`,
+    contractFormTitle: `Venue Lease Contract Registry`,
+    contractSub: `Auto-suggest returning clients, legal bank names & department notifications`,
+    clearFormBtn: `Clear Form`,
+    cNoLabel: `Contract Number`,
+    cSignDateLabel: `Signing Date`,
+    cAgencyLabel: `Company / Agency Name (type to auto-suggest)`,
+    cRepLabel: `Representative`,
+    cRoleLabel: `Designation`,
+    cPhoneLabel: `Phone Number`,
+    cTaxLabel: `Tax Code / ID`,
+    cAccLabel: `Refund Bank Account`,
+    cBankLabel: `Bank (short: MBBank, VCB, TCB...)`,
+    cBranchLabel: `Bank Branch`,
+    cVenueLabel: `Leased Area`,
+    cCustomVenueLabel: `Custom Venue Area`,
+    cEventDateLabel: `Event Date`,
+    cEventTimeLabel: `Event Hours`,
+    cSetupTimeLabel: `Setup Time`,
+    cHandoverLabel: `Venue Handover`,
+    cActivityLabel: `Event Activity`,
+    cPaxLabel: `Participants (Pax)`,
+    cFeeLabel: `Rental Fee (VND)`,
+    cDepLabel: `Deposit (VND)`,
+    cSecLabel: `Security & Cleaning Responsibility`,
+    cSecCustomLabel: `Custom Security/Cleaning Note`,
+    saveContractBtn: `Save Contract & Generate Message`,
+    contractListTitle: `Signed Contracts Directory`,
+    colContract: `Contract & Signed`,
+    colClientLegal: `Agency & Representative`,
+    colBankTax: `Tax & Refund Account`,
+    colEventSummary: `Event & Financials`,
+    repFilterTitle: `Detailed Report Filters`,
+    printReportBtn: `Print / Export Report PDF`,
+    monthLabel: `Month`,
+    weekLabel: `Week of Month`,
+    repTrendTitle: `Revenue & Event Count Combo (Direct Labels)`,
+    repDonutTitle: `Category Mix (Count & %)`,
+    repVenueTitle: `Venue Performance (Events & Total Pax)`,
+    repTableTitle: `Detailed Venue Summary Table`,
+    colActiveEv: `Active Events`,
+    colCancelEv: `Cancelled`,
+    colTotalPax: `Total Pax`,
+    colRev: `Total Revenue (VND)`,
+    sourceNote: `Sources: LePARC–YSP Pricing Sheet (12/08/2026), Event Calendar (08/12/2026) & Sample Contract GLVN/9.02/2026/VLC/101`
+  }
+};
+
+function fmtNum(n) {
+  return Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, `.`);
+}
+
+function fmtDateVN(iso) {
+  if (!iso || !iso.includes(`-`)) return iso || ``;
+  const [y, m, d] = iso.split(`-`);
+  return `${d}/${m}/${y}`;
+}
+
+function getWeekdayVN(iso) {
+  if (!iso) return ``;
+  const d = new Date(`${iso}T00:00:00`);
+  const names = [`Chủ Nhật`, `Thứ Hai`, `Thứ Ba`, `Thứ Tư`, `Thứ Năm`, `Thứ Sáu`, `Thứ Bảy`];
+  return names[d.getDay()] || ``;
+}
+
+function showToast(msg) {
+  const el = document.getElementById(`toast`);
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add(`show`);
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove(`show`), 2600);
+}
+
+function resolveEventStatus(ev) {
+  if (ev.manualStatus === `cancelled`) return { code: `cancelled`, labelVi: `Sự kiện được hủy bỏ`, labelEn: `Cancelled`, cls: `s-cancelled`, countdown: `` };
+  if (ev.manualStatus === `postponed`) {
+    const dStr = ev.postponedDate ? fmtDateVN(ev.postponedDate) : `?`;
+    return { code: `postponed`, labelVi: `Hoãn sang ${dStr}`, labelEn: `Postponed to ${dStr}`, cls: `s-postponed`, countdown: `` };
+  }
+  const t1 = new Date(`${TODAY_ISO}T00:00:00`).getTime();
+  const t2 = new Date(`${ev.date}T00:00:00`).getTime();
+  const diffDays = Math.round((t2 - t1) / 86400000);
+  if (diffDays > 0) {
+    return { code: `upcoming`, labelVi: `Chưa diễn ra`, labelEn: `Upcoming`, cls: `s-upcoming`, countdown: STATE.lang === `vi` ? `Còn ${diffDays} ngày` : `In ${diffDays} days` };
+  }
+  if (diffDays === 0) {
+    return { code: `upcoming`, labelVi: `Chưa diễn ra`, labelEn: `Today`, cls: `s-upcoming`, countdown: STATE.lang === `vi` ? `Diễn ra hôm nay` : `Today` };
+  }
+  return { code: `done`, labelVi: `Đã kết thúc`, labelEn: `Completed`, cls: `s-done`, countdown: `` };
+}
+
+function catBadgeHtml(cat) {
+  const map = {
+    Running: [`b-running`, `Running`, `Running`],
+    Teambuilding: [`b-teambuilding`, `Teambuilding`, `Teambuilding`],
+    Music: [`b-music`, `Âm nhạc & Lễ hội`, `Music & Festival`],
+    Corporate: [`b-corp`, `Công ty & Thương hiệu`, `Corporate & Brand`],
+    Wedding: [`b-wedding`, `Tiệc cưới`, `Wedding`],
+    Other: [`b-other`, `Khác`, `Other`]
+  };
+  const m = map[cat] || map.Other;
+  return `<span class="badge ${m[0]}">${STATE.lang === `vi` ? m[1] : m[2]}</span>`;
+}
+
+function venueDisplay(v) {
+  const info = VENUE_NAMES[v];
+  if (!info) return v;
+  return STATE.lang === `vi` ? info.vi : info.en;
+}
+
+async function persistState() {
+  const pill = document.getElementById(`saveStatusText`);
+  if (pill) pill.textContent = STATE.lang === `vi` ? `Đã tự động lưu` : `Auto-saved`;
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+      await window.notebookAppApi.setAppState(STATE);
+    }
+  } catch (e) { /* ignore outside host */ }
+}
+
+function applyThemeCss() {
+  let effective = STATE.theme;
+  if (effective === `system`) {
+    effective = window.matchMedia && window.matchMedia(`(prefers-color-scheme: light)`).matches ? `light` : `dark`;
+  }
+  document.documentElement.setAttribute(`data-theme`, effective);
+  const bD = document.getElementById(`themeDarkBtn`);
+  const bL = document.getElementById(`themeLightBtn`);
+  const bS = document.getElementById(`themeSysBtn`);
+  if (bD) bD.classList.toggle(`active`, STATE.theme === `dark`);
+  if (bL) bL.classList.toggle(`active`, STATE.theme === `light`);
+  if (bS) bS.classList.toggle(`active`, STATE.theme === `system`);
+}
+
+function setThemeMode(mode) {
+  STATE.theme = mode;
+  applyThemeCss();
+  renderAllCharts();
+  persistState();
+}
+
+function setLanguage(lang) {
+  STATE.lang = lang;
+  const bV = document.getElementById(`langViBtn`);
+  const bE = document.getElementById(`langEnBtn`);
+  if (bV) bV.classList.toggle(`active`, lang === `vi`);
+  if (bE) bE.classList.toggle(`active`, lang === `en`);
+  document.documentElement.lang = lang;
+  const dict = I18N[lang] || I18N.vi;
+  document.querySelectorAll(`[data-i18n]`).forEach(el => {
+    const k = el.getAttribute(`data-i18n`);
+    if (dict[k]) el.textContent = dict[k];
+  });
+  renderDashboard();
+  recalcQuote();
+  renderContracts();
+  renderReports();
+  persistState();
+}
+
+function switchTab(tabId) {
+  STATE.activeTab = tabId;
+  document.querySelectorAll(`.tab-btn`).forEach(b => b.classList.toggle(`active`, b.dataset.tab === tabId));
+  document.querySelectorAll(`.tab-panel`).forEach(p => p.classList.toggle(`active`, p.id === tabId));
+  if (tabId === `tab1`) renderDashboard();
+  if (tabId === `tab4`) renderReports();
+  persistState();
+}
+
+function handleResetData(btn) {
+  if (btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`;
+    btn.textContent = STATE.lang === `vi` ? `Bấm lần nữa để xác nhận khôi phục` : `Click again to confirm reset`;
+    setTimeout(() => {
+      if (btn.dataset.armed === `true`) {
+        btn.dataset.armed = `false`;
+        btn.textContent = I18N[STATE.lang].resetBtn;
+      }
+    }, 4000);
+    return;
+  }
+  btn.dataset.armed = `false`;
+  btn.textContent = I18N[STATE.lang].resetBtn;
+  STATE.events = buildInitialEvents();
+  STATE.contracts = JSON.parse(JSON.stringify(DEFAULT_CONTRACTS));
+  STATE.page = 1;
+  persistState();
+  renderDashboard();
+  renderContracts();
+  renderReports();
+  showToast(STATE.lang === `vi` ? `Đã khôi phục dữ liệu gốc!` : `Original data restored!`);
+}
+
+function exportStandaloneHtml() {
+  const cloned = document.documentElement.cloneNode(true);
+  const stateJson = JSON.stringify(STATE).replace(/<\/script/gi, `<\\/script`);
+  const scripts = cloned.querySelectorAll(`script`);
+  const injectScript = document.createElement(`script`);
+  injectScript.textContent = `window.__EMBEDDED_STATE__ = ${stateJson};`;
+  if (scripts.length > 0) {
+    scripts[scripts.length - 1].parentNode.insertBefore(injectScript, scripts[scripts.length - 1]);
+  }
+  const htmlOut = `<!DOCTYPE html>\n` + cloned.outerHTML;
+  const filename = `Gamuda_Events_Portal_${TODAY_ISO}.html`;
+  if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+    window.notebookAppApi.triggerFileDownload({
+      content: htmlOut,
+      contentType: `text/plain`,
+      encoding: `UTF-8`,
+      filename
+    });
+  } else {
+    const blob = new Blob([htmlOut], { type: `text/html;charset=utf-8` });
+    const a = document.createElement(`a`);
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+  }
+  showToast(STATE.lang === `vi` ? `Đã xuất file HTML mới nhất!` : `Exported standalone HTML!`);
+}
+
+function getFilteredEvents() {
+  const q = (document.getElementById(`fSearch`)?.value || ``).trim().toLowerCase();
+  const yr = document.getElementById(`fYear`)?.value || `ALL`;
+  const vn = document.getElementById(`fVenue`)?.value || `ALL`;
+  const ct = document.getElementById(`fCat`)?.value || `ALL`;
+  const st = document.getElementById(`fStatus`)?.value || `ALL`;
+  return STATE.events.filter(ev => {
+    if (yr !== `ALL` && !ev.date.startsWith(yr)) return false;
+    if (vn !== `ALL` && ev.venue !== vn) return false;
+    if (ct !== `ALL` && ev.category !== ct) return false;
+    const rs = resolveEventStatus(ev);
+    if (st !== `ALL` && rs.code !== st) return false;
+    if (q) {
+      const hay = `${ev.title} ${ev.activity} ${ev.agency} ${ev.venue} ${ev.note}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }).sort((a, b) => b.date.localeCompare(a.date));
+}
+
+function applyFilters() {
+  STATE.page = 1;
+  renderDashboard();
+}
+
+function changePageSize(val) {
+  STATE.pageSize = Number(val) || 20;
+  STATE.page = 1;
+  renderDashboard();
+}
+
+function goPage(delta) {
+  const total = getFilteredEvents().length;
+  const maxP = Math.max(1, Math.ceil(total / STATE.pageSize));
+  STATE.page = Math.min(maxP, Math.max(1, STATE.page + delta));
+  renderDashboard();
+}
+
+function renderDashboard() {
+  const list = getFilteredEvents();
+  const activeList = list.filter(e => e.manualStatus !== `cancelled`);
+  const cancelledList = list.filter(e => e.manualStatus === `cancelled`);
+  const totalRev = activeList.reduce((s, e) => s + (Number(e.fee) || 0), 0);
+  const totalPax = activeList.reduce((s, e) => s + (Number(e.pax) || 0), 0);
+  const upcomingCnt = activeList.filter(e => resolveEventStatus(e).code === `upcoming`).length;
+
+  const kpiEl = document.getElementById(`tab1Kpis`);
+  if (kpiEl) {
+    const isVi = STATE.lang === `vi`;
+    kpiEl.innerHTML = `
+      <div class="kpi-card">
+        <span class="data-label">${isVi ? `Sự kiện thực tế` : `Active Events`}</span>
+        <span class="kpi-val">${activeList.length}</span>
+        <span class="kpi-sub">${upcomingCnt} ${isVi ? `sự kiện sắp tới` : `upcoming`}</span>
+      </div>
+      <div class="kpi-card">
+        <span class="data-label">${isVi ? `Tổng doanh thu thực tế` : `Actual Revenue`}</span>
+        <span class="kpi-val">${fmtNum(totalRev)}₫</span>
+        <span class="kpi-sub">${isVi ? `Đã loại trừ sự kiện hủy` : `Cancelled excluded`}</span>
+      </div>
+      <div class="kpi-card">
+        <span class="data-label">${isVi ? `Tổng lượng khách (Pax)` : `Total Attendance`}</span>
+        <span class="kpi-val">${fmtNum(totalPax)}</span>
+        <span class="kpi-sub">${isVi ? `LePARC & Công viên Yên Sở` : `LePARC & YSP`}</span>
+      </div>
+      <div class="kpi-card">
+        <span class="data-label">${isVi ? `Sự kiện hủy / hoãn` : `Cancelled / Postponed`}</span>
+        <span class="kpi-val">${cancelledList.length}</span>
+        <span class="kpi-sub err">${fmtNum(cancelledList.reduce((s, e) => s + (Number(e.fee) || 0), 0))}₫ ${isVi ? `không cộng dồn` : `excluded`}</span>
+      </div>
+    `;
+  }
+
+  const tbody = document.getElementById(`eventsTbody`);
+  const totalPages = Math.max(1, Math.ceil(list.length / STATE.pageSize));
+  if (STATE.page > totalPages) STATE.page = totalPages;
+  const startIdx = (STATE.page - 1) * STATE.pageSize;
+  const slice = list.slice(startIdx, startIdx + STATE.pageSize);
+
+  const countEl = document.getElementById(`tableCountLabel`);
+  if (countEl) countEl.textContent = `${list.length} ${STATE.lang === `vi` ? `sự kiện` : `events`}`;
+  const pageEl = document.getElementById(`pageInfoText`);
+  if (pageEl) pageEl.textContent = `${STATE.lang === `vi` ? `Trang` : `Page`} ${STATE.page} / ${totalPages}`;
+
+  if (tbody) {
+    tbody.innerHTML = slice.map(ev => {
+      const st = resolveEventStatus(ev);
+      const rowCls = st.code === `cancelled` ? `row-cancelled` : ``;
+      return `
+        <tr class="${rowCls}">
+          <td>
+            <div class="cell-stack">
+              <span class="cell-main mono-num">${fmtDateVN(ev.date)}</span>
+              <span class="badge ${st.cls}">${STATE.lang === `vi` ? st.labelVi : st.labelEn}</span>
+              ${st.countdown ? `<span class="cell-sub mono-num" style="color:var(--primary);">${st.countdown}</span>` : ``}
+              ${ev.movedFrom ? `<span class="cell-sub">${STATE.lang === `vi` ? `Dời từ:` : `From:`} ${ev.movedFrom}</span>` : ``}
+            </div>
+          </td>
+          <td>
+            <div class="cell-stack">
+              <span class="cell-main">${ev.activity}</span>
+              <span class="cell-sub">${ev.title}</span>
+              ${catBadgeHtml(ev.category)}
+            </div>
+          </td>
+          <td>
+            <div class="cell-stack">
+              <span class="cell-main">${venueDisplay(ev.venue)}</span>
+              <span class="cell-sub mono-num">${fmtNum(ev.pax)} pax</span>
+            </div>
+          </td>
+          <td>
+            <div class="cell-stack">
+              <span class="cell-main">${ev.agency}</span>
+              <span class="cell-sub">${ev.security}</span>
+            </div>
+          </td>
+          <td>
+            <div class="cell-stack">
+              <span class="cell-main mono-num">${fmtNum(ev.fee)}₫</span>
+              <span class="cell-sub mono-num">${STATE.lang === `vi` ? `Cọc:` : `Dep:`} ${fmtNum(ev.deposit)}₫</span>
+              ${ev.note ? `<span class="cell-sub" style="color:var(--warning);">${ev.note}</span>` : ``}
+            </div>
+          </td>
+          <td>
+            <div class="action-row">
+              <button type="button" class="btn btn-sm" onclick="viewEventDetail('${ev.id}')" title="Xem chi tiết">👁</button>
+              <button type="button" class="btn btn-sm" onclick="openEventModal('${ev.id}')" title="Sửa">✎</button>
+              <button type="button" class="btn btn-sm btn-primary" onclick="openDeptMessageForEvent('${ev.id}')" title="Tạo tin nhắn gửi bộ phận">✉</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="deleteEvent('${ev.id}', this)" title="Xóa">✕</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join(``);
+  }
+
+  renderCalendar();
+  renderDashboardCharts(activeList);
+}
+
+function shiftCalMonth(delta) {
+  STATE.calMonth += delta;
+  if (STATE.calMonth < 0) { STATE.calMonth = 11; STATE.calYear--; }
+  if (STATE.calMonth > 11) { STATE.calMonth = 0; STATE.calYear++; }
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const grid = document.getElementById(`calGrid`);
+  const lbl = document.getElementById(`calMonthLabel`);
+  if (!grid || !lbl) return;
+  const y = STATE.calYear;
+  const m = STATE.calMonth;
+  lbl.textContent = `${String(m + 1).padStart(2, `0`)}/${y}`;
+  const dows = STATE.lang === `vi` ? [`T2`, `T3`, `T4`, `T5`, `T6`, `T7`, `CN`] : [`Mon`, `Tue`, `Wed`, `Thu`, `Fri`, `Sat`, `Sun`];
+  let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join(``);
+
+  const first = new Date(y, m, 1);
+  const startOffset = (first.getDay() + 6) % 7;
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+  for (let i = 0; i < startOffset; i++) {
+    html += `<div class="cal-day muted"></div>`;
+  }
+  for (let day = 1; day <= daysInMonth; day++) {
+    const iso = `${y}-${String(m + 1).padStart(2, `0`)}-${String(day).padStart(2, `0`)}`;
+    const isToday = iso === TODAY_ISO ? `today` : ``;
+    const dayItems = [];
+    STATE.events.forEach(ev => {
+      if (ev.date === iso) {
+        const cls = ev.manualStatus === `cancelled` ? `is-cancel` : `is-event`;
+        dayItems.push(`<div class="cal-pill ${cls}" onclick="viewEventDetail('${ev.id}')">${ev.activity}</div>`);
+      } else if (ev.setupStart === iso) {
+        dayItems.push(`<div class="cal-pill is-setup" onclick="viewEventDetail('${ev.id}')">Setup: ${ev.activity}</div>`);
+      }
+    });
+    html += `<div class="cal-day ${isToday}"><span class="cal-num">${day}</span>${dayItems.slice(0, 3).join(``)}</div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function viewEventDetail(id) {
+  const ev = STATE.events.find(e => e.id === id);
+  if (!ev) return;
+  const st = resolveEventStatus(ev);
+  const titleEl = document.getElementById(`modalTitle`);
+  const bodyEl = document.getElementById(`modalBody`);
+  if (!titleEl || !bodyEl) return;
+  titleEl.textContent = ev.activity;
+  bodyEl.innerHTML = `
+    <div style="display:grid;gap:10px;">
+      <div>${catBadgeHtml(ev.category)} <span class="badge ${st.cls}">${STATE.lang === `vi` ? st.labelVi : st.labelEn}</span></div>
+      <div class="quote-line"><span>Mã / Tiêu đề Calendar</span><strong>${ev.title}</strong></div>
+      <div class="quote-line"><span>Đơn vị tổ chức</span><strong>${ev.agency}</strong></div>
+      <div class="quote-line"><span>Địa điểm & Quy mô</span><strong>${venueDisplay(ev.venue)} (${fmtNum(ev.pax)} pax)</strong></div>
+      <div class="quote-line"><span>Thời gian sự kiện</span><span class="mono-num">${ev.eventTime}</span></div>
+      <div class="quote-line"><span>Thời gian Setup</span><span class="mono-num">${ev.setupTime || ev.setupStart}</span></div>
+      <div class="quote-line"><span>Hoàn trả mặt bằng (Handover)</span><span class="mono-num">${ev.handoverTime || `—`}</span></div>
+      <div class="quote-line"><span>An ninh, bảo vệ & vệ sinh</span><span>${ev.security}</span></div>
+      <div class="quote-line"><span>Phí thuê / Tiền cọc</span><strong class="mono-num">${fmtNum(ev.fee)}₫ / ${fmtNum(ev.deposit)}₫</strong></div>
+      <div class="quote-line"><span>Ghi chú / Nộp HS hoàn cọc</span><span>${ev.note || `—`} ${ev.refundSubmitted ? `(HS: ${ev.refundSubmitted})` : ``}</span></div>
+    </div>
+    <div class="action-row" style="margin-top:16px;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="openDeptMessageForEvent('${ev.id}')">Tạo tin nhắn gửi bộ phận</button>
+      <button type="button" class="btn btn-sm" onclick="openEventModal('${ev.id}')">Chỉnh sửa sự kiện</button>
+    </div>
+  `;
+  document.getElementById(`modalBackdrop`)?.classList.add(`open`);
+}
+
+function openEventModal(id) {
+  const ev = id ? STATE.events.find(e => e.id === id) : {
+    id: ``, date: TODAY_ISO, setupStart: TODAY_ISO, title: ``, activity: ``,
+    venue: `LAKESIDE - YSP`, category: `Running`, pax: 100, agency: ``,
+    eventTime: `06h00 đến 12h00`, setupTime: ``, handoverTime: ``,
+    fee: 4800000, deposit: 4800000, manualStatus: ``, postponedDate: ``,
+    security: `Do khách phụ trách`, note: ``
+  };
+  if (!ev) return;
+  document.getElementById(`modalTitle`).textContent = id ? `Chỉnh sửa sự kiện` : `Thêm sự kiện mới`;
+  document.getElementById(`modalBody`).innerHTML = `
+    <div class="form-grid">
+      <div class="field"><label>Ngày sự kiện</label><input id="mEvDate" class="input" type="date" value="${ev.date}"></div>
+      <div class="field"><label>Ngày bắt đầu Setup</label><input id="mEvSetupStart" class="input" type="date" value="${ev.setupStart || ev.date}"></div>
+      <div class="field" style="grid-column:span 2;"><label>Nội dung sự kiện</label><input id="mEvActivity" class="input" type="text" value="${ev.activity}"></div>
+      <div class="field" style="grid-column:span 2;"><label>Đơn vị tổ chức</label><input id="mEvAgency" class="input" type="text" value="${ev.agency}"></div>
+      <div class="field"><label>Địa điểm</label>
+        <select id="mEvVenue" class="select">
+          ${Object.keys(VENUE_NAMES).map(k => `<option value="${k}" ${ev.venue === k ? `selected` : ``}>${venueDisplay(k)}</option>`).join(``)}
+        </select>
+      </div>
+      <div class="field"><label>Phân loại</label>
+        <select id="mEvCat" class="select">
+          <option value="Running" ${ev.category===`Running`?`selected`:``}>Running</option>
+          <option value="Teambuilding" ${ev.category===`Teambuilding`?`selected`:``}>Teambuilding</option>
+          <option value="Music" ${ev.category===`Music`?`selected`:``}>Âm nhạc & Lễ hội</option>
+          <option value="Corporate" ${ev.category===`Corporate`?`selected`:``}>Công ty & Thương hiệu</option>
+          <option value="Wedding" ${ev.category===`Wedding`?`selected`:``}>Tiệc cưới</option>
+          <option value="Other" ${ev.category===`Other`?`selected`:``}>Khác</option>
+        </select>
+      </div>
+      <div class="field"><label>Số lượng (Pax)</label><input id="mEvPax" class="input" type="number" value="${ev.pax}"></div>
+      <div class="field"><label>Phí thuê (VND)</label><input id="mEvFee" class="input" type="number" value="${ev.fee}"></div>
+      <div class="field"><label>Tiền cọc (VND)</label><input id="mEvDep" class="input" type="number" value="${ev.deposit}"></div>
+      <div class="field"><label>Trạng thái thủ công</label>
+        <select id="mEvStatus" class="select" onchange="toggleModalPostDate(this)">
+          <option value="" ${!ev.manualStatus?`selected`:``}>Tự động theo ngày (Chưa diễn ra / Đã kết thúc)</option>
+          <option value="cancelled" ${ev.manualStatus===`cancelled`?`selected`:``}>Sự kiện được hủy bỏ</option>
+          <option value="postponed" ${ev.manualStatus===`postponed`?`selected`:``}>Sự kiện được hoãn lại sang ngày</option>
+        </select>
+      </div>
+      <div class="field" id="mPostWrap" style="display:${ev.manualStatus===`postponed`?`flex`:`none`};">
+        <label>Ngày hoãn dự kiến mới</label><input id="mEvPostDate" class="input" type="date" value="${ev.postponedDate || ``}">
+      </div>
+      <div class="field"><label>Giờ sự kiện</label><input id="mEvTime" class="input" type="text" value="${ev.eventTime}"></div>
+      <div class="field"><label>Chi tiết Setup</label><input id="mEvSetupTxt" class="input" type="text" value="${ev.setupTime}"></div>
+      <div class="field"><label>Hoàn trả mặt bằng</label><input id="mEvHandover" class="input" type="text" value="${ev.handoverTime}"></div>
+      <div class="field"><label>Ghi chú</label><input id="mEvNote" class="input" type="text" value="${ev.note}"></div>
+    </div>
+    <div class="action-row" style="margin-top:16px;">
+      <button type="button" class="btn btn-primary" onclick="saveEventModal('${id || ``}')">Lưu thay đổi</button>
+      <button type="button" class="btn" onclick="closeModal()">Hủy</button>
+    </div>
+  `;
+  document.getElementById(`modalBackdrop`)?.classList.add(`open`);
+}
+
+function toggleModalPostDate(sel) {
+  if (!sel || !sel.parentElement || !sel.parentElement.nextElementSibling) return;
+  sel.parentElement.nextElementSibling.style.display = sel.value === `postponed` ? `flex` : `none`;
+}
+
+function saveEventModal(id) {
+  const obj = {
+    id: id || `ev_${Date.now()}`,
+    date: document.getElementById(`mEvDate`).value || TODAY_ISO,
+    setupStart: document.getElementById(`mEvSetupStart`).value || TODAY_ISO,
+    activity: document.getElementById(`mEvActivity`).value || `Sự kiện mới`,
+    title: document.getElementById(`mEvActivity`).value || `EVENT`,
+    agency: document.getElementById(`mEvAgency`).value || `Đơn vị thuê`,
+    venue: document.getElementById(`mEvVenue`).value,
+    category: document.getElementById(`mEvCat`).value,
+    pax: Number(document.getElementById(`mEvPax`).value) || 0,
+    fee: Number(document.getElementById(`mEvFee`).value) || 0,
+    deposit: Number(document.getElementById(`mEvDep`).value) || 0,
+    manualStatus: document.getElementById(`mEvStatus`).value,
+    postponedDate: document.getElementById(`mEvPostDate`)?.value || ``,
+    eventTime: document.getElementById(`mEvTime`).value,
+    setupTime: document.getElementById(`mEvSetupTxt`).value,
+    handoverTime: document.getElementById(`mEvHandover`).value,
+    note: document.getElementById(`mEvNote`).value,
+    movedFrom: ``,
+    security: `Do khách phụ trách`,
+    refundSubmitted: ``
+  };
+  if (id) {
+    const idx = STATE.events.findIndex(e => e.id === id);
+    if (idx >= 0) STATE.events[idx] = { ...STATE.events[idx], ...obj };
+  } else {
+    STATE.events.unshift(obj);
+  }
+  closeModal();
+  persistState();
+  renderDashboard();
+  renderReports();
+  showToast(`Đã lưu thông tin sự kiện!`);
+}
+
+function deleteEvent(id, btn) {
+  if (btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`;
+    btn.textContent = `?`;
+    setTimeout(() => { if (btn.dataset.armed === `true`) { btn.dataset.armed = `false`; btn.textContent = `✕`; } }, 3000);
+    return;
+  }
+  STATE.events = STATE.events.filter(e => e.id !== id);
+  persistState();
+  renderDashboard();
+  renderReports();
+  showToast(`Đã xóa sự kiện!`);
+}
+
+function closeModal() {
+  document.getElementById(`modalBackdrop`)?.classList.remove(`open`);
+}
+
+/* PRICING CALCULATOR (TAB 2) */
+function computePricing(venue, pax, isRunning, extraSetupDays, discountPct) {
+  let unit = 0, minFee = 0, baseFee = 0, formulaNote = ``;
+  if (venue === `ICONIC ISLAND - YSP`) {
+    if (pax <= 400) { unit = 50000; minFee = 20000000; baseFee = Math.max(minFee, pax * unit); }
+    else if (pax <= 700) { unit = 40000; minFee = 25000000; baseFee = Math.max(minFee, pax * unit); }
+    else if (pax <= 1000) { unit = 35000; minFee = 30000000; baseFee = Math.max(minFee, pax * unit); }
+    else if (pax <= 2000) { unit = 25000; minFee = 35000000; baseFee = Math.max(minFee, pax * unit); }
+    else {
+      unit = 25000; minFee = 50000000;
+      const blocks = Math.ceil((pax - 2000) / 1000);
+      baseFee = 50000000 + blocks * 10000000;
+      formulaNote = `50tr + ${blocks} block(1000 pax) × 10tr`;
+    }
+  } else if (venue === `LAKESIDE - YSP`) {
+    minFee = 4000000;
+    if (pax <= 100) unit = 50000;
+    else if (pax <= 300) unit = 40000;
+    else if (pax <= 500) unit = 35000;
+    else unit = 30000;
+    baseFee = Math.max(minFee, pax * unit);
+  } else {
+    minFee = 7000000;
+    if (pax < 150) unit = 20000;
+    else if (pax <= 500) unit = 30000;
+    else unit = 20000;
+    baseFee = Math.max(minFee, pax * unit);
+  }
+  const runFee = isRunning ? Math.round(baseFee * 0.2) : 0;
+  const setupFee = extraSetupDays > 0 ? Math.round(baseFee * 0.1 * extraSetupDays) : 0;
+  const subTotal = baseFee + runFee + setupFee;
+  const discAmount = Math.round(subTotal * (discountPct / 100));
+  const finalFee = subTotal - discAmount;
+  const deposit = finalFee;
+  const grandTotal = finalFee + deposit;
+  return { unit, minFee, baseFee, runFee, setupFee, subTotal, discAmount, finalFee, deposit, grandTotal, formulaNote };
+}
+
+function recalcQuote() {
+  const venue = document.getElementById(`qVenue`)?.value || `ICONIC ISLAND - YSP`;
+  const pax = Math.max(1, Number(document.getElementById(`qPax`)?.value) || 1);
+  const extra = Math.max(0, Number(document.getElementById(`qExtraSetup`)?.value) || 0);
+  const disc = Number(document.getElementById(`qDiscount`)?.value) || 0;
+  const isRun = Boolean(document.getElementById(`qIsRunning`)?.checked);
+  const client = document.getElementById(`qClientName`)?.value || `—`;
+  const evDate = document.getElementById(`qEventDate`)?.value || TODAY_ISO;
+  const evTitle = document.getElementById(`qEventTitle`)?.value || `—`;
+
+  const res = computePricing(venue, pax, isRun, extra, disc);
+  const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  setTxt(`qMetaLine`, `${venueDisplay(venue)} • ${fmtNum(pax)} Pax`);
+  setTxt(`qUnitRateBadge`, res.formulaNote || `${fmtNum(res.unit)}đ/pax • Min ${fmtNum(res.minFee)}đ`);
+  setTxt(`qOutClient`, client);
+  setTxt(`qOutEvent`, `${evTitle} (${fmtDateVN(evDate)})`);
+  setTxt(`qOutBase`, `${fmtNum(res.baseFee)}₫`);
+  setTxt(`qOutRun`, `${fmtNum(res.runFee)}₫`);
+  setTxt(`qOutSetup`, `${fmtNum(res.setupFee)}₫`);
+  setTxt(`qOutDiscount`, `-${fmtNum(res.discAmount)}₫ (${disc}%)`);
+  setTxt(`qOutFinal`, `${fmtNum(res.finalFee)}₫`);
+  setTxt(`qOutDeposit`, `${fmtNum(res.deposit)}₫`);
+  setTxt(`qOutGrand`, `${fmtNum(res.grandTotal)}₫`);
+
+  const zaloEl = document.getElementById(`zaloQuoteText`);
+  if (zaloEl) {
+    if (STATE.lang === `vi`) {
+      zaloEl.value = `Với thông tin sơ bộ nêu trên thì giá thuê dự kiến là ${fmtNum(res.finalFee)}₫ + cọc ${fmtNum(res.deposit)}₫ (cọc luôn bằng giá thuê) = ${fmtNum(res.grandTotal)}₫, thanh toán 100% trước sự kiện. Tiền cọc sẽ được hoàn lại trong khoảng 45 ngày làm việc sau khi kết thúc sự kiện, bàn giao đầy đủ giấy tờ và vệ sinh mặt bằng sạch sẽ.`;
+    } else {
+      zaloEl.value = `Based on the preliminary details above, the estimated rental fee is ${fmtNum(res.finalFee)}₫ + security deposit ${fmtNum(res.deposit)}₫ (deposit equals 100% rental fee) = ${fmtNum(res.grandTotal)}₫, payable 100% prior to the event. The deposit will be refunded within approx. 45 working days after event completion, full document submission, and clean site handover.`;
+    }
+  }
+}
+
+function copyZaloQuote() {
+  const txt = document.getElementById(`zaloQuoteText`)?.value || ``;
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+  showToast(STATE.lang === `vi` ? `Đã copy tin nhắn báo giá Zalo!` : `Copied Zalo quotation message!`);
+}
+
+function printQuotePdf() {
+  window.print();
+}
+
+function lockQuoteToDashboard() {
+  const venue = document.getElementById(`qVenue`).value;
+  const pax = Number(document.getElementById(`qPax`).value) || 100;
+  const extra = Number(document.getElementById(`qExtraSetup`).value) || 0;
+  const disc = Number(document.getElementById(`qDiscount`).value) || 0;
+  const isRun = Boolean(document.getElementById(`qIsRunning`).checked);
+  const client = document.getElementById(`qClientName`).value || `Khách hàng mới`;
+  const evDate = document.getElementById(`qEventDate`).value || TODAY_ISO;
+  const evTitle = document.getElementById(`qEventTitle`).value || `Sự kiện mới`;
+  const res = computePricing(venue, pax, isRun, extra, disc);
+
+  STATE.events.unshift({
+    id: `ev_${Date.now()}`,
+    date: evDate,
+    movedFrom: ``,
+    title: `${isRun ? `EVENT RUNNING_` : `EVENT _`}${venue}`,
+    activity: evTitle,
+    venue,
+    pax,
+    agency: client.toUpperCase(),
+    eventTime: `06h00 đến 15h00 ngày ${fmtDateVN(evDate)}`,
+    setupStart: evDate,
+    setupTime: `Từ 08h00 ngày ${fmtDateVN(evDate)}`,
+    handoverTime: `17h00 ngày ${fmtDateVN(evDate)}`,
+    fee: res.finalFee,
+    deposit: res.deposit,
+    manualStatus: ``,
+    postponedDate: ``,
+    note: `Chốt từ Tab Báo giá`,
+    security: `Do khách phụ trách`,
+    refundSubmitted: ``,
+    category: isRun ? `Running` : `Corporate`
+  });
+  persistState();
+  switchTab(`tab1`);
+  showToast(STATE.lang === `vi` ? `Đã chốt lịch & lưu sự kiện vào Dashboard!` : `Confirmed & saved to Dashboard!`);
+}
+
+/* CONTRACTS (TAB 3) */
+function toggleCustomVenue(v) {
+  const w = document.getElementById(`cCustomVenueWrap`);
+  if (w) w.style.display = v === `OTHER` ? `flex` : `none`;
+}
+function toggleCustomSecurity(v) {
+  const w = document.getElementById(`cSecurityCustomWrap`);
+  if (w) w.style.display = v === `CUSTOM` ? `flex` : `none`;
+}
+
+function onAgencyType(val) {
+  const list = document.getElementById(`agencySuggestList`);
+  if (!list) return;
+  const q = val.trim().toLowerCase();
+  const seen = new Map();
+  STATE.contracts.forEach(c => { if (!seen.has(c.agency)) seen.set(c.agency, c); });
+  STATE.events.forEach(e => { if (e.agency && !seen.has(e.agency)) seen.set(e.agency, { agency: e.agency, rep: ``, role: ``, phone: ``, tax: ``, bankAccount: ``, bankName: ``, bankBranch: `` }); });
+  const matches = Array.from(seen.values()).filter(item => !q || item.agency.toLowerCase().includes(q)).slice(0, 6);
+  if (matches.length === 0) { list.classList.remove(`open`); return; }
+  list.innerHTML = matches.map((m, idx) => `<div class="suggest-item" data-idx="${idx}">${m.agency} ${m.tax ? `(${m.tax})` : ``}</div>`).join(``);
+  list.querySelectorAll(`.suggest-item`).forEach((el, idx) => {
+    el.onclick = () => {
+      const m = matches[idx];
+      document.getElementById(`cAgency`).value = m.agency;
+      if (m.rep) document.getElementById(`cRep`).value = m.rep;
+      if (m.role) document.getElementById(`cRole`).value = m.role;
+      if (m.phone) document.getElementById(`cPhone`).value = m.phone;
+      if (m.tax) document.getElementById(`cTax`).value = m.tax;
+      if (m.bankAccount) document.getElementById(`cBankAccount`).value = m.bankAccount;
+      if (m.bankName) document.getElementById(`cBankName`).value = m.bankName;
+      if (m.bankBranch) document.getElementById(`cBankBranch`).value = m.bankBranch;
+      list.classList.remove(`open`);
+    };
+  });
+  list.classList.add(`open`);
+}
+
+function onBankType(val) {
+  const list = document.getElementById(`bankSuggestList`);
+  if (!list) return;
+  const q = val.trim().toLowerCase();
+  const matches = BANK_DICT.filter(b => !q || b.abbr.toLowerCase().includes(q) || b.full.toLowerCase().includes(q) || b.aliases.some(a => a.includes(q)));
+  if (matches.length === 0) { list.classList.remove(`open`); return; }
+  list.innerHTML = matches.map((b, idx) => `<div class="suggest-item">${b.full}</div>`).join(``);
+  list.querySelectorAll(`.suggest-item`).forEach((el, idx) => {
+    el.onclick = () => {
+      document.getElementById(`cBankName`).value = matches[idx].full;
+      list.classList.remove(`open`);
+    };
+  });
+  list.classList.add(`open`);
+}
+
+document.addEventListener(`click`, (e) => {
+  if (!e.target.closest(`.suggest-wrap`)) {
+    document.querySelectorAll(`.suggest-list`).forEach(l => l.classList.remove(`open`));
+  }
+});
+
+function resetContractForm() {
+  document.getElementById(`cEditId`).value = ``;
+  [`cContractNo`, `cAgency`, `cRep`, `cRole`, `cPhone`, `cTax`, `cBankAccount`, `cBankName`, `cBankBranch`, `cCustomVenue`, `cSecurityCustom`].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = ``;
+  });
+}
+
+function saveContract() {
+  const id = document.getElementById(`cEditId`).value || `c_${Date.now()}`;
+  const vSel = document.getElementById(`cVenueSelect`).value;
+  const venue = vSel === `OTHER` ? (document.getElementById(`cCustomVenue`).value || `Khu vực khác`) : vSel;
+  const secSel = document.getElementById(`cSecurity`).value;
+  const security = secSel === `CUSTOM` ? (document.getElementById(`cSecurityCustom`).value || `Do khách phụ trách`) : secSel;
+  const obj = {
+    id,
+    contractNo: document.getElementById(`cContractNo`).value || `GLVN/9.02/2026/VLC/NEW`,
+    signDate: document.getElementById(`cSignDate`).value || TODAY_ISO,
+    agency: (document.getElementById(`cAgency`).value || `CÔNG TY MỚI`).toUpperCase(),
+    rep: document.getElementById(`cRep`).value,
+    role: document.getElementById(`cRole`).value,
+    phone: document.getElementById(`cPhone`).value,
+    tax: document.getElementById(`cTax`).value,
+    bankAccount: document.getElementById(`cBankAccount`).value,
+    bankName: document.getElementById(`cBankName`).value,
+    bankBranch: document.getElementById(`cBankBranch`).value,
+    venue,
+    eventDate: document.getElementById(`cEventDate`).value || TODAY_ISO,
+    eventTime: document.getElementById(`cEventTime`).value || `06h00 đến 12h00`,
+    setupTime: document.getElementById(`cSetupTime`).value || `từ 08h00 ngày ${fmtDateVN(TODAY_ISO)}`,
+    handoverTime: document.getElementById(`cHandoverTime`).value || `16h00 ngày ${fmtDateVN(TODAY_ISO)}`,
+    activity: document.getElementById(`cActivity`).value || `Sự kiện`,
+    pax: Number(document.getElementById(`cPax`).value) || 0,
+    fee: Number(document.getElementById(`cFee`).value) || 0,
+    deposit: Number(document.getElementById(`cDeposit`).value) || 0,
+    security
+  };
+  const idx = STATE.contracts.findIndex(c => c.id === id);
+  if (idx >= 0) STATE.contracts[idx] = obj;
+  else STATE.contracts.unshift(obj);
+  persistState();
+  renderContracts();
+  openDeptPopup(obj);
+}
+
+function editContract(id) {
+  const c = STATE.contracts.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById(`cEditId`).value = c.id;
+  document.getElementById(`cContractNo`).value = c.contractNo;
+  document.getElementById(`cSignDate`).value = c.signDate;
+  document.getElementById(`cAgency`).value = c.agency;
+  document.getElementById(`cRep`).value = c.rep;
+  document.getElementById(`cRole`).value = c.role;
+  document.getElementById(`cPhone`).value = c.phone;
+  document.getElementById(`cTax`).value = c.tax;
+  document.getElementById(`cBankAccount`).value = c.bankAccount;
+  document.getElementById(`cBankName`).value = c.bankName;
+  document.getElementById(`cBankBranch`).value = c.bankBranch;
+  const known = [`LAKESIDE - YSP`, `ICONIC ISLAND - YSP`, `PAVILLION - LEPARC`, `WATER FRONT - LEPARC`];
+  if (known.includes(c.venue)) {
+    document.getElementById(`cVenueSelect`).value = c.venue;
+    toggleCustomVenue(c.venue);
+  } else {
+    document.getElementById(`cVenueSelect`).value = `OTHER`;
+    toggleCustomVenue(`OTHER`);
+    document.getElementById(`cCustomVenue`).value = c.venue;
+  }
+  document.getElementById(`cEventDate`).value = c.eventDate;
+  document.getElementById(`cEventTime`).value = c.eventTime;
+  document.getElementById(`cSetupTime`).value = c.setupTime;
+  document.getElementById(`cHandoverTime`).value = c.handoverTime;
+  document.getElementById(`cActivity`).value = c.activity;
+  document.getElementById(`cPax`).value = c.pax;
+  document.getElementById(`cFee`).value = c.fee;
+  document.getElementById(`cDeposit`).value = c.deposit;
+  showToast(`Đã tải thông tin hợp đồng lên Form!`);
+}
+
+function deleteContract(id, btn) {
+  if (btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`;
+    btn.textContent = `?`;
+    setTimeout(() => { if (btn.dataset.armed === `true`) { btn.dataset.armed = `false`; btn.textContent = `✕`; } }, 3000);
+    return;
+  }
+  STATE.contracts = STATE.contracts.filter(c => c.id !== id);
+  persistState();
+  renderContracts();
+  showToast(`Đã xóa hợp đồng!`);
+}
+
+function copyContractRefundInfo(id) {
+  const c = STATE.contracts.find(x => x.id === id);
+  if (!c) return;
+  const text = `Số HĐ: ${c.contractNo} | Ngày ký: ${fmtDateVN(c.signDate)}\nBên B: ${c.agency}\nĐại diện: ${c.rep} (${c.role}) - SĐT: ${c.phone}\nMST: ${c.tax}\nTài khoản nhận hoàn cọc: ${c.bankAccount} - ${c.bankName} (${c.bankBranch})\nĐịa điểm: ${venueDisplay(c.venue)} | Ngày SK: ${fmtDateVN(c.eventDate)} (${c.pax} pax)\nPhí thuê: ${fmtNum(c.fee)}đ | Tiền cọc: ${fmtNum(c.deposit)}đ`;
+  if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+  showToast(`Đã copy thông tin soạn HĐ / Hoàn cọc!`);
+}
+
+function buildDeptMessage(data) {
+  const wd = getWeekdayVN(data.date);
+  const dVN = fmtDateVN(data.date);
+  const vUpper = venueDisplay(data.venue).toUpperCase();
+  const aUpper = (data.agency || ``).toUpperCase();
+  return `Dear các anh, em xin thông tin về sự kiện tuần này như sau:\nSự kiện ngày ${wd} (${dVN})\nNội dung sự kiện: ${data.activity}\nĐơn vị phụ trách: ${aUpper}\nĐịa điểm tổ chức: ${vUpper}\nThời gian diễn ra sự kiện: ${data.eventTime}\nThời gian setup dự kiến: ${data.setupTime}\nThời gian kết thúc hoàn trả mặt bằng dự kiến: ${data.handoverTime}\nSố lượng người tham gia dự kiến: ${data.pax} pax\nCông tác an ninh, bảo vệ, vệ sinh,... trong sự kiện: ${data.security || `Do khách phụ trách`}`;
+}
+
+function openDeptPopup(c) {
+  const msg = buildDeptMessage({
+    date: c.eventDate,
+    activity: c.activity,
+    agency: c.agency,
+    venue: c.venue,
+    eventTime: `${c.eventTime} ngày ${fmtDateVN(c.eventDate)}`,
+    setupTime: c.setupTime,
+    handoverTime: c.handoverTime,
+    pax: c.pax,
+    security: c.security
+  });
+  document.getElementById(`modalTitle`).textContent = `Tin nhắn thông báo sự kiện gửi bộ phận`;
+  document.getElementById(`modalBody`).innerHTML = `
+    <div class="field">
+      <label>Chỉnh sửa trực tiếp nội dung trước khi copy</label>
+      <textarea id="deptMsgTextarea" class="textarea" style="min-height:240px;">${msg}</textarea>
+    </div>
+    <div class="action-row" style="margin-top:14px;">
+      <button type="button" class="btn btn-primary" onclick="copyDeptMsg()">Copy tin nhắn</button>
+      <button type="button" class="btn" onclick="closeModal()">Đóng</button>
+    </div>
+  `;
+  document.getElementById(`modalBackdrop`)?.classList.add(`open`);
+}
+
+function openDeptMessageForEvent(id) {
+  const ev = STATE.events.find(e => e.id === id);
+  if (!ev) return;
+  const msg = buildDeptMessage(ev);
+  document.getElementById(`modalTitle`).textContent = `Tin nhắn thông báo sự kiện gửi bộ phận`;
+  document.getElementById(`modalBody`).innerHTML = `
+    <div class="field">
+      <label>Chỉnh sửa trực tiếp nội dung trước khi copy</label>
+      <textarea id="deptMsgTextarea" class="textarea" style="min-height:240px;">${msg}</textarea>
+    </div>
+    <div class="action-row" style="margin-top:14px;">
+      <button type="button" class="btn btn-primary" onclick="copyDeptMsg()">Copy tin nhắn</button>
+      <button type="button" class="btn" onclick="closeModal()">Đóng</button>
+    </div>
+  `;
+  document.getElementById(`modalBackdrop`)?.classList.add(`open`);
+}
+
+function copyDeptMsg() {
+  const txt = document.getElementById(`deptMsgTextarea`)?.value || ``;
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+  showToast(`Đã copy tin nhắn! Sẵn sàng dán vào Zalo/Email`);
+}
+
+function renderContracts() {
+  const q = (document.getElementById(`cSearch`)?.value || ``).trim().toLowerCase();
+  const rows = STATE.contracts.filter(c => {
+    if (!q) return true;
+    return `${c.contractNo} ${c.agency} ${c.tax} ${c.rep}`.toLowerCase().includes(q);
+  });
+  const tbody = document.getElementById(`contractsTbody`);
+  if (!tbody) return;
+  tbody.innerHTML = rows.map(c => `
+    <tr>
+      <td>
+        <div class="cell-stack">
+          <span class="cell-main mono-num">${c.contractNo}</span>
+          <span class="cell-sub mono-num">${STATE.lang === `vi` ? `Ký:` : `Signed:`} ${fmtDateVN(c.signDate)}</span>
+        </div>
+      </td>
+      <td>
+        <div class="cell-stack">
+          <span class="cell-main">${c.agency}</span>
+          <span class="cell-sub">${c.rep || `—`} ${c.role ? `(${c.role})` : ``} • ${c.phone || `—`}</span>
+        </div>
+      </td>
+      <td>
+        <div class="cell-stack">
+          <span class="cell-main mono-num">MST: ${c.tax || `—`}</span>
+          <span class="cell-sub mono-num">${c.bankAccount || `—`} ${c.bankName ? `• ${c.bankName}` : ``} ${c.bankBranch ? `(${c.bankBranch})` : ``}</span>
+        </div>
+      </td>
+      <td>
+        <div class="cell-stack">
+          <span class="cell-main">${venueDisplay(c.venue)} (${fmtDateVN(c.eventDate)})</span>
+          <span class="cell-sub mono-num">${fmtNum(c.pax)} pax • ${fmtNum(c.fee)}₫ / Cọc ${fmtNum(c.deposit)}₫</span>
+        </div>
+      </td>
+      <td>
+        <div class="action-row">
+          <button type="button" class="btn btn-sm btn-primary" onclick="openDeptPopup(STATE.contracts.find(x=>x.id==='${c.id}'))" title="Tạo tin nhắn gửi bộ phận">✉</button>
+          <button type="button" class="btn btn-sm" onclick="copyContractRefundInfo('${c.id}')" title="Copy thông tin soạn HĐ/Hoàn cọc">📋</button>
+          <button type="button" class="btn btn-sm" onclick="editContract('${c.id}')" title="Sửa">✎</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="deleteContract('${c.id}', this)" title="Xóa">✕</button>
+        </div>
+      </td>
+    </tr>
+  `).join(``);
+}
+
+/* CHARTS + DIRECT DATALABELS PLUGIN */
+function getThemePalette() {
+  const cs = getComputedStyle(document.documentElement);
+  return {
+    text: cs.getPropertyValue(`--on-surface`).trim() || `#edf3f5`,
+    muted: cs.getPropertyValue(`--on-surface-variant`).trim() || `#94a8b0`,
+    grid: cs.getPropertyValue(`--outline-variant`).trim() || `#213138`,
+    c1: cs.getPropertyValue(`--data-1`).trim() || `#63c7d6`,
+    c2: cs.getPropertyValue(`--data-2`).trim() || `#87d69b`,
+    c3: cs.getPropertyValue(`--data-3`).trim() || `#e8b954`,
+    c4: cs.getPropertyValue(`--data-4`).trim() || `#f08c70`,
+    c5: cs.getPropertyValue(`--data-5`).trim() || `#a78bfa`,
+    c6: cs.getPropertyValue(`--data-6`).trim() || `#60a5fa`
+  };
+}
+
+const directLabelPlugin = {
+  id: `directLabelPlugin`,
+  afterDatasetsDraw(chart) {
+    if (!chart.config.options.plugins?.showDirectLabels) return;
+    const { ctx } = chart;
+    const pal = getThemePalette();
+    ctx.save();
+    ctx.font = `600 11px "Geist Mono", monospace`;
+    ctx.fillStyle = pal.text;
+    const mode = chart.config.options.plugins.directLabelMode || `bar`;
+
+    chart.data.datasets.forEach((ds, dsIdx) => {
+      const meta = chart.getDatasetMeta(dsIdx);
+      if (meta.hidden) return;
+      const total = ds.data.reduce((a, b) => a + (Number(b) || 0), 0);
+      meta.data.forEach((el, idx) => {
+        const val = Number(ds.data[idx]) || 0;
+        if (val === 0) return;
+        let label = `${val}`;
+        if (mode === `donut`) {
+          const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+          label = `${val} (${pct}%)`;
+          const pos = el.tooltipPosition();
+          ctx.textAlign = `center`;
+          ctx.textBaseline = `middle`;
+          ctx.fillText(label, pos.x, pos.y);
+        } else if (mode === `hbar`) {
+          const paxArr = chart.config.options.plugins.extraPax || [];
+          if (dsIdx === 0) {
+            label = `${val} SK • ${fmtNum(paxArr[idx] || 0)} pax`;
+            ctx.textAlign = `left`;
+            ctx.textBaseline = `middle`;
+            ctx.fillText(label, el.x + 6, el.y);
+          }
+        } else {
+          if (ds.type === `line`) {
+            label = `${val} SK`;
+            ctx.textAlign = `center`;
+            ctx.textBaseline = `bottom`;
+            ctx.fillText(label, el.x, el.y - 6);
+          } else {
+            label = `${Math.round(val / 1000000)}tr`;
+            ctx.textAlign = `center`;
+            ctx.textBaseline = `bottom`;
+            ctx.fillText(label, el.x, el.y - 4);
+          }
+        }
+      });
+    });
+    ctx.restore();
+  }
+};
+
+function renderDashboardCharts(activeList) {
+  if (typeof Chart === `undefined`) return;
+  const pal = getThemePalette();
+  const cats = [`Running`, `Teambuilding`, `Music`, `Corporate`, `Wedding`, `Other`];
+  const catCounts = cats.map(c => activeList.filter(e => e.category === c).length);
+
+  if (CHARTS.catPie) CHARTS.catPie.destroy();
+  const pieCtx = document.getElementById(`catPieChart`)?.getContext(`2d`);
+  if (pieCtx) {
+    CHARTS.catPie = new Chart(pieCtx, {
+      type: `doughnut`,
+      data: {
+        labels: cats,
+        datasets: [{ data: catCounts, backgroundColor: [pal.c1, pal.c2, pal.c5, pal.c3, pal.c4, pal.c6], borderWidth: 1, borderColor: pal.grid }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: `right`, labels: { color: pal.text } } }
+      }
+    });
+  }
+
+  const months = [`01`, `02`, `03`, `04`, `05`, `06`, `07`, `08`, `09`, `10`, `11`, `12`];
+  const yspCounts = months.map(mm => activeList.filter(e => e.date.slice(5, 7) === mm && e.venue.includes(`YSP`)).length);
+  const leparcCounts = months.map(mm => activeList.filter(e => e.date.slice(5, 7) === mm && e.venue.includes(`LEPARC`)).length);
+
+  if (CHARTS.venueBar) CHARTS.venueBar.destroy();
+  const barCtx = document.getElementById(`venueBarChart`)?.getContext(`2d`);
+  if (barCtx) {
+    CHARTS.venueBar = new Chart(barCtx, {
+      type: `bar`,
+      data: {
+        labels: months.map(m => `T${m}`),
+        datasets: [
+          { label: `YSP`, data: yspCounts, backgroundColor: pal.c1, borderRadius: 3 },
+          { label: `LePARC`, data: leparcCounts, backgroundColor: pal.c2, borderRadius: 3 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { stacked: true, ticks: { color: pal.muted }, grid: { color: pal.grid } },
+          y: { stacked: true, ticks: { color: pal.muted, stepSize: 2 }, grid: { color: pal.grid } }
+        },
+        plugins: { legend: { labels: { color: pal.text } } }
+      }
+    });
+  }
+}
+
+/* TAB 4: DETAILED ANALYTICS & REPORTS */
+function renderReports() {
+  const yr = document.getElementById(`rYear`)?.value || `ALL`;
+  const mo = document.getElementById(`rMonth`)?.value || `ALL`;
+  const wk = document.getElementById(`rWeek`)?.value || `ALL`;
+  const vn = document.getElementById(`rVenue`)?.value || `ALL`;
+
+  const allScoped = STATE.events.filter(ev => {
+    const [ey, em, ed] = ev.date.split(`-`);
+    if (yr !== `ALL` && ey !== yr) return false;
+    if (mo !== `ALL` && Number(em) !== Number(mo)) return false;
+    if (wk !== `ALL`) {
+      const d = Number(ed);
+      const wIdx = d <= 7 ? 1 : d <= 14 ? 2 : d <= 21 ? 3 : 4;
+      if (wIdx !== Number(wk)) return false;
+    }
+    if (vn !== `ALL` && ev.venue !== vn) return false;
+    return true;
+  });
+
+  const active = allScoped.filter(e => e.manualStatus !== `cancelled`);
+  const cancelled = allScoped.filter(e => e.manualStatus === `cancelled`);
+  const totalRev = active.reduce((s, e) => s + (Number(e.fee) || 0), 0);
+  const totalPax = active.reduce((s, e) => s + (Number(e.pax) || 0), 0);
+  const occRate = Math.min(100, Math.round((active.length / (yr === `ALL` ? 180 : 60)) * 100));
+
+  const kpiEl = document.getElementById(`tab4Kpis`);
+  if (kpiEl) {
+    const isVi = STATE.lang === `vi`;
+    kpiEl.innerHTML = `
+      <div class="kpi-card"><span class="data-label">${isVi ? `Tổng sự kiện thực tế` : `Active Events`}</span><span class="kpi-val">${active.length}</span><span class="kpi-sub">${isVi ? `Đã loại trừ hủy` : `Active only`}</span></div>
+      <div class="kpi-card"><span class="data-label">${isVi ? `Tổng doanh thu` : `Total Revenue`}</span><span class="kpi-val">${fmtNum(totalRev)}₫</span><span class="kpi-sub">VAT included</span></div>
+      <div class="kpi-card"><span class="data-label">${isVi ? `Tổng lượng khách (Pax)` : `Total Pax`}</span><span class="kpi-val">${fmtNum(totalPax)}</span><span class="kpi-sub">${isVi ? `Bình quân ${active.length ? fmtNum(Math.round(totalPax / active.length)) : 0} pax/SK` : `Avg ${active.length ? fmtNum(Math.round(totalPax / active.length)) : 0}/ev`}</span></div>
+      <div class="kpi-card"><span class="data-label">${isVi ? `Tỷ lệ lấp đầy` : `Occupancy Rate`}</span><span class="kpi-val">${occRate}%</span><span class="kpi-sub">${isVi ? `Theo công suất mục tiêu` : `vs Target capacity`}</span></div>
+      <div class="kpi-card"><span class="data-label">${isVi ? `Số sự kiện hủy` : `Cancelled Events`}</span><span class="kpi-val">${cancelled.length}</span><span class="kpi-sub err">${fmtNum(cancelled.reduce((s, e) => s + (Number(e.fee) || 0), 0))}₫</span></div>
+    `;
+  }
+
+  const venueKeys = Object.keys(VENUE_NAMES);
+  const tbody = document.getElementById(`repSummaryTbody`);
+  const venueStats = venueKeys.map(vk => {
+    const act = active.filter(e => e.venue === vk);
+    const can = cancelled.filter(e => e.venue === vk);
+    return {
+      venue: vk,
+      count: act.length,
+      cancelled: can.length,
+      pax: act.reduce((s, e) => s + (Number(e.pax) || 0), 0),
+      rev: act.reduce((s, e) => s + (Number(e.fee) || 0), 0)
+    };
+  }).filter(x => x.count > 0 || x.cancelled > 0);
+
+  if (tbody) {
+    tbody.innerHTML = venueStats.map(s => `
+      <tr>
+        <td><strong>${venueDisplay(s.venue)}</strong></td>
+        <td class="mono-num">${s.count}</td>
+        <td class="mono-num" style="color:var(--error);">${s.cancelled}</td>
+        <td class="mono-num">${fmtNum(s.pax)}</td>
+        <td class="mono-num"><strong>${fmtNum(s.rev)}₫</strong></td>
+      </tr>
+    `).join(``);
+  }
+
+  if (typeof Chart === `undefined`) return;
+  const pal = getThemePalette();
+
+  const mLabels = [`01`, `02`, `03`, `04`, `05`, `06`, `07`, `08`, `09`, `10`, `11`, `12`];
+  const mRev = mLabels.map(mm => active.filter(e => e.date.slice(5, 7) === mm).reduce((s, e) => s + (Number(e.fee) || 0), 0));
+  const mCnt = mLabels.map(mm => active.filter(e => e.date.slice(5, 7) === mm).length);
+
+  if (CHARTS.repCombo) CHARTS.repCombo.destroy();
+  const cCtx = document.getElementById(`repComboChart`)?.getContext(`2d`);
+  if (cCtx) {
+    CHARTS.repCombo = new Chart(cCtx, {
+      plugins: [directLabelPlugin],
+      data: {
+        labels: mLabels.map(m => `T${m}`),
+        datasets: [
+          { type: `bar`, label: `Doanh thu (VND)`, data: mRev, backgroundColor: pal.c1, yAxisID: `y`, borderRadius: 3 },
+          { type: `line`, label: `Số sự kiện`, data: mCnt, borderColor: pal.c3, backgroundColor: pal.c3, yAxisID: `y1`, tension: 0.25 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: pal.text } },
+          showDirectLabels: true,
+          directLabelMode: `combo`
+        },
+        scales: {
+          x: { ticks: { color: pal.muted }, grid: { color: pal.grid } },
+          y: { position: `left`, ticks: { color: pal.muted }, grid: { color: pal.grid } },
+          y1: { position: `right`, ticks: { color: pal.c3 }, grid: { drawOnChartArea: false } }
+        }
+      }
+    });
+  }
+
+  const cats = [`Running`, `Teambuilding`, `Music`, `Corporate`, `Wedding`, `Other`];
+  const catCnts = cats.map(c => active.filter(e => e.category === c).length);
+  if (CHARTS.repDonut) CHARTS.repDonut.destroy();
+  const dCtx = document.getElementById(`repDonutChart`)?.getContext(`2d`);
+  if (dCtx) {
+    CHARTS.repDonut = new Chart(dCtx, {
+      type: `doughnut`,
+      plugins: [directLabelPlugin],
+      data: {
+        labels: cats,
+        datasets: [{ data: catCnts, backgroundColor: [pal.c1, pal.c2, pal.c5, pal.c3, pal.c4, pal.c6], borderColor: pal.grid }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: `right`, labels: { color: pal.text } },
+          showDirectLabels: true,
+          directLabelMode: `donut`
+        }
+      }
+    });
+  }
+
+  if (CHARTS.repVenue) CHARTS.repVenue.destroy();
+  const vCtx = document.getElementById(`repVenueChart`)?.getContext(`2d`);
+  if (vCtx) {
+    CHARTS.repVenue = new Chart(vCtx, {
+      type: `bar`,
+      plugins: [directLabelPlugin],
+      data: {
+        labels: venueStats.map(s => venueDisplay(s.venue)),
+        datasets: [{ label: `Số sự kiện`, data: venueStats.map(s => s.count), backgroundColor: pal.c2, borderRadius: 3 }]
+      },
+      options: {
+        indexAxis: `y`,
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: { right: 90 } },
+        plugins: {
+          legend: { labels: { color: pal.text } },
+          showDirectLabels: true,
+          directLabelMode: `hbar`,
+          extraPax: venueStats.map(s => s.pax)
+        },
+        scales: {
+          x: { ticks: { color: pal.muted }, grid: { color: pal.grid } },
+          y: { ticks: { color: pal.text }, grid: { color: pal.grid } }
+        }
+      }
+    });
+  }
+}
+
+function renderAllCharts() {
+  renderDashboard();
+  if (STATE.activeTab === `tab4`) renderReports();
+}
+
+async function initApp() {
+  try {
+    if (window.__EMBEDDED_STATE__) {
+      STATE = { ...STATE, ...window.__EMBEDDED_STATE__ };
+    } else if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved && Array.isArray(saved.events)) {
+        STATE = { ...STATE, ...saved };
+      }
+    }
+  } catch (e) { /* use default state */ }
+
+  applyThemeCss();
+  setLanguage(STATE.lang || `vi`);
+  switchTab(STATE.activeTab || `tab1`);
+  recalcQuote();
+  renderContracts();
+  renderReports();
+  if (window.lucide && typeof window.lucide.createIcons === `function`) {
+    window.lucide.createIcons();
+  }
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+initApp();
+</script>
+</body>
+</html>
